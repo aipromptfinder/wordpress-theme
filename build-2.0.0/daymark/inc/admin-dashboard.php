@@ -123,7 +123,13 @@ function fields( $tab, $cat ) {
 		return [ 'product'=>'Product title','image'=>'Attachment ID','price'=>'Price (e.g. $9)','benefits'=>'Three benefits, one per line','checkout'=>'Checkout URL','minutes'=>'Countdown duration in minutes' ];
 	}
 	if ( 'content' === $tab ) {
-		return [ 'question'=>'Poll question','choices'=>'3–4 options, one per line','notice'=>'Affiliate and editorial disclosure' ];
+		return [
+			'question'   => 'Poll question',
+			'choices'    => '3–4 options, one per line',
+			'notice'     => 'Affiliate and editorial disclosure',
+			'ga4_id'     => 'Google Analytics 4 Measurement ID',
+			'gsc_verify' => 'Google Search Console verification token',
+		];
 	}
 	return [];
 }
@@ -186,7 +192,7 @@ function theme_version() {
 		$v = wp_get_theme()->get( 'Version' );
 		if ( is_string( $v ) && '' !== $v ) { return $v; }
 	}
-	return '2.4.0';
+	return '2.4.1';
 }
 
 add_action( 'admin_menu', function () {
@@ -527,20 +533,25 @@ function render_offer_tab() {
 
 function render_content_tab() {
 	$question = (string) opt( 'question', QUESTION );
-	$choices  = (string) opt( 'choices', CHOICES );
-	$notice   = (string) opt( 'notice' );
+	$choices    = (string) opt( 'choices', CHOICES );
+	$notice     = (string) opt( 'notice' );
+	$ga4_id     = (string) opt( 'ga4_id' );
+	$gsc_verify = (string) opt( 'gsc_verify' );
 
 	echo '<div class="dm-grid-2">';
 	echo '<form class="dm-card" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	echo '<input type="hidden" name="action" value="daymark_save"><input type="hidden" name="tab" value="content"><input type="hidden" name="category" value="0">';
 	wp_nonce_field( 'daymark_save_content0' );
-	echo '<h2>Editorial &amp; Disclosure</h2>';
+	echo '<h2>Editorial, Disclosure &amp; Google Setup</h2>';
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-notice">Global affiliate &amp; editorial disclosure</label><textarea id="dm-notice" class="large-text" rows="4" name="notice" placeholder="This post may contain affiliate links. We earn a small commission at no extra cost to you.">' . esc_textarea( $notice ) . '</textarea></p>';
 	if ( '' !== trim( $notice ) ) {
 		echo '<div class="dm-disclosure-preview"><small>Live post preview</small><p>' . esc_html( $notice ) . '</p></div>';
 	}
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-question">Default Reader Pulse poll question</label><input id="dm-question" class="regular-text" name="question" value="' . esc_attr( $question ) . '"></p>';
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-choices">Poll choices (3–4 options, one per line)</label><textarea id="dm-choices" class="large-text" rows="4" name="choices">' . esc_textarea( $choices ) . '</textarea></p>';
+	echo '<hr>';
+	echo '<p class="dm-field"><label class="dm-field-label" for="dm-ga4-id">Google Analytics 4 Measurement ID (optional)</label><input id="dm-ga4-id" class="regular-text" name="ga4_id" placeholder="G-XXXXXXXXXX" value="' . esc_attr( $ga4_id ) . '"><span class="description" style="display:block">Loads async GA4 for guests only (skips logged-in users &amp; Do Not Track). Blank = zero external requests.</span></p>';
+	echo '<p class="dm-field"><label class="dm-field-label" for="dm-gsc-verify">Google Search Console verification (optional)</label><input id="dm-gsc-verify" class="large-text" name="gsc_verify" placeholder="Paste the token or full &lt;meta name=&quot;google-site-verification&quot; ...&gt; tag" value="' . esc_attr( $gsc_verify ) . '"></p>';
 	echo '<div class="dm-card-actions"><button type="submit" class="button button-primary">Save editorial settings</button></div></form>';
 
 	author_fields();
@@ -655,6 +666,15 @@ add_action( 'admin_post_daymark_save', function () {
 			$o[ $key ] = min( 20, max( 2, absint( $v ) ) );
 		} elseif ( str_ends_with( $key, 'image' ) ) {
 			$o[ $key ] = absint( $v );
+		} elseif ( 'ga4_id' === $key ) {
+			$trimmed = strtoupper( trim( $v ) );
+			if ( '' !== $trimmed && ! valid_ga4_id( $trimmed ) ) { wp_die( 'Enter a valid GA4 Measurement ID (e.g. G-XXXXXXXXXX) or leave blank.' ); }
+			$o[ $key ] = $trimmed;
+		} elseif ( 'gsc_verify' === $key ) {
+			$trimmed = trim( $v );
+			$clean = valid_gsc_token( $trimmed );
+			if ( '' !== $trimmed && '' === $clean ) { wp_die( 'Enter a valid Google Search Console verification token or meta tag, or leave blank.' ); }
+			$o[ $key ] = $clean;
 		} elseif ( str_ends_with( $key, '_group' ) ) {
 			$trimmed = trim( $v );
 			if ( ! preg_match( '/^[0-9]{0,64}$/D', $trimmed ) ) { wp_die( 'Invalid group ID.' ); }
