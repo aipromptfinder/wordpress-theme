@@ -173,6 +173,7 @@ function render_notice() {
 	$code = sanitize_key( $_GET['dm_notice'] ?? '' );
 	$map = [
 		'saved'           => [ 'success', 'Settings saved.' ],
+		'cache_purged'    => [ 'success', 'Cache purged across Daymark, object cache, and detected page-cache plugins.' ],
 		'author_saved'    => [ 'success', 'Your author profile was updated.' ],
 		'preset_applied'  => [ 'success', 'Module profile applied.' ],
 		'pages_created'   => [ 'success', 'Missing starter pages were created as drafts. Review and publish them below.' ],
@@ -197,7 +198,7 @@ function theme_version() {
 		$v = wp_get_theme()->get( 'Version' );
 		if ( is_string( $v ) && '' !== $v ) { return $v; }
 	}
-	return '2.4.2';
+	return '2.4.3';
 }
 
 add_action( 'admin_menu', function () {
@@ -245,6 +246,9 @@ function admin() {
 	echo '<span class="dm-pill dm-pill--muted">Look: ' . esc_html( $look_label ) . '</span>';
 	echo '<span class="dm-pill ' . ( $paused ? 'dm-pill--warn' : ( $ads_on ? 'dm-pill--ok' : 'dm-pill--muted' ) ) . '">' . esc_html( $paused ? 'Ads Paused' : ( $ads_on ? 'Ads Enabled' : 'Ads Off' ) ) . '</span>';
 	echo '<span class="dm-pill ' . ( $is_https ? 'dm-pill--ok' : 'dm-pill--warn' ) . '">' . esc_html( $is_https ? 'HTTPS Active' : 'Local HTTP' ) . '</span>';
+	if ( function_exists( __NAMESPACE__ . '\\purge_cache_url' ) ) {
+		echo '<a class="button button-secondary" href="' . esc_url( purge_cache_url( admin_url( 'admin.php?page=daymark&tab=' . $tab ) ) ) . '">Purge Cache</a>';
+	}
 	echo '</div></header>';
 
 	echo '<section class="dm-kpis" aria-label="Theme status summary">';

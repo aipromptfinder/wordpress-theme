@@ -406,7 +406,8 @@ function editorial_feed( $query ) {
 	foreach ( $grid_posts as $item ) { home_grid_tile( $item ); }
 	echo '</div></section>';
 
-	if ( 1 === $page && layout( 'proof' ) ) {
+	// Skip the large promo block on brand-new sites (< 3 posts) so the homepage stays clean.
+	if ( 1 === $page && layout( 'proof' ) && count( $all ) >= 3 ) {
 		$proof = home_proof_copy();
 		?>
 		<section class="home-proof" aria-labelledby="dm-proof-title">
