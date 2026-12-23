@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Daymark Core
  * Description: Keeps Daymark blocks, field guides, subscriber privacy tools and queued deliveries working after a theme change.
- * Version: 2.4.1
+ * Version: 2.4.2
  * Requires PHP: 8.0
  * Requires at least: 6.6
  * License: GPL-2.0-or-later
@@ -19,7 +19,7 @@ add_action( 'after_setup_theme', function () {
 		require_once __DIR__ . '/inc/' . $module . '.php';
 	}
 	add_action( 'wp_enqueue_scripts', function () {
-		wp_register_style( 'daymark', plugins_url( 'assets/css/content.css', __FILE__ ), [], '2.4.1' );
+		wp_register_style( 'daymark', plugins_url( 'assets/css/content.css', __FILE__ ), [], '2.4.2' );
 	}, 1 );
 	add_action( 'wp_footer', function () {
 		if ( wp_script_is( 'daymark-studios-core', 'enqueued' ) ) { do_action( 'daymark_footer_after' ); }

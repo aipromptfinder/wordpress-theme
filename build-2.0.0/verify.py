@@ -30,7 +30,7 @@ for test in sorted(Path('tests').glob('*.php')):
  if test.name != 'customizer.php':
   subprocess.run(['php',str(test)],check=True)
 subprocess.run(['node','tests/customizer.js'],check=True)
-version='2.4.1'
+version='2.4.2'
 assert 'Version: '+version in (p/'style.css').read_text(encoding='utf8')
 z=Path('daymark-'+version+'.zip')
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as a:

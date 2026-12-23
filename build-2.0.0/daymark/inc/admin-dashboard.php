@@ -124,11 +124,16 @@ function fields( $tab, $cat ) {
 	}
 	if ( 'content' === $tab ) {
 		return [
-			'question'   => 'Poll question',
-			'choices'    => '3–4 options, one per line',
-			'notice'     => 'Affiliate and editorial disclosure',
-			'ga4_id'     => 'Google Analytics 4 Measurement ID',
-			'gsc_verify' => 'Google Search Console verification token',
+			'question'         => 'Poll question',
+			'choices'          => '3–4 options, one per line',
+			'notice'           => 'Affiliate and editorial disclosure',
+			'ga4_id'           => 'Google Analytics 4 Measurement ID',
+			'gsc_verify'       => 'Google Search Console verification token',
+			'pinterest_verify' => 'Pinterest domain verification token',
+			'bing_verify'      => 'Bing Webmaster verification token',
+			'ads_txt'          => 'ads.txt contents',
+			'spam_guard'       => 'Block comment spam (honeypot + link filter)',
+			'hide_comment_url' => 'Remove Website URL field from comment form',
 		];
 	}
 	return [];
@@ -192,7 +197,7 @@ function theme_version() {
 		$v = wp_get_theme()->get( 'Version' );
 		if ( is_string( $v ) && '' !== $v ) { return $v; }
 	}
-	return '2.4.1';
+	return '2.4.2';
 }
 
 add_action( 'admin_menu', function () {
@@ -533,16 +538,22 @@ function render_offer_tab() {
 
 function render_content_tab() {
 	$question = (string) opt( 'question', QUESTION );
-	$choices    = (string) opt( 'choices', CHOICES );
-	$notice     = (string) opt( 'notice' );
-	$ga4_id     = (string) opt( 'ga4_id' );
-	$gsc_verify = (string) opt( 'gsc_verify' );
+	$choices          = (string) opt( 'choices', CHOICES );
+	$notice           = (string) opt( 'notice' );
+	$ga4_id           = (string) opt( 'ga4_id' );
+	$gsc_verify       = (string) opt( 'gsc_verify' );
+	$pinterest_verify = (string) opt( 'pinterest_verify' );
+	$bing_verify      = (string) opt( 'bing_verify' );
+	$ads_txt          = (string) opt( 'ads_txt' );
+	$spam_guard       = '0' !== (string) opt( 'spam_guard', '1' );
+	$hide_url         = '0' !== (string) opt( 'hide_comment_url', '1' );
+	$spam_blocked     = (int) get_option( 'daymark_spam_blocked', 0 );
 
 	echo '<div class="dm-grid-2">';
 	echo '<form class="dm-card" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	echo '<input type="hidden" name="action" value="daymark_save"><input type="hidden" name="tab" value="content"><input type="hidden" name="category" value="0">';
 	wp_nonce_field( 'daymark_save_content0' );
-	echo '<h2>Editorial, Disclosure &amp; Google Setup</h2>';
+	echo '<h2>Editorial, Verification &amp; Spam Protection</h2>';
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-notice">Global affiliate &amp; editorial disclosure</label><textarea id="dm-notice" class="large-text" rows="4" name="notice" placeholder="This post may contain affiliate links. We earn a small commission at no extra cost to you.">' . esc_textarea( $notice ) . '</textarea></p>';
 	if ( '' !== trim( $notice ) ) {
 		echo '<div class="dm-disclosure-preview"><small>Live post preview</small><p>' . esc_html( $notice ) . '</p></div>';
@@ -550,8 +561,16 @@ function render_content_tab() {
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-question">Default Reader Pulse poll question</label><input id="dm-question" class="regular-text" name="question" value="' . esc_attr( $question ) . '"></p>';
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-choices">Poll choices (3–4 options, one per line)</label><textarea id="dm-choices" class="large-text" rows="4" name="choices">' . esc_textarea( $choices ) . '</textarea></p>';
 	echo '<hr>';
+	echo '<h3>Analytics, Verification &amp; ads.txt</h3>';
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-ga4-id">Google Analytics 4 Measurement ID (optional)</label><input id="dm-ga4-id" class="regular-text" name="ga4_id" placeholder="G-XXXXXXXXXX" value="' . esc_attr( $ga4_id ) . '"><span class="description" style="display:block">Loads async GA4 for guests only (skips logged-in users &amp; Do Not Track). Blank = zero external requests.</span></p>';
-	echo '<p class="dm-field"><label class="dm-field-label" for="dm-gsc-verify">Google Search Console verification (optional)</label><input id="dm-gsc-verify" class="large-text" name="gsc_verify" placeholder="Paste the token or full &lt;meta name=&quot;google-site-verification&quot; ...&gt; tag" value="' . esc_attr( $gsc_verify ) . '"></p>';
+	echo '<p class="dm-field"><label class="dm-field-label" for="dm-gsc-verify">Google Search Console verification</label><input id="dm-gsc-verify" class="large-text" name="gsc_verify" placeholder="Token or full &lt;meta name=&quot;google-site-verification&quot; ...&gt;" value="' . esc_attr( $gsc_verify ) . '"></p>';
+	echo '<p class="dm-field"><label class="dm-field-label" for="dm-pin-verify">Pinterest domain verification</label><input id="dm-pin-verify" class="large-text" name="pinterest_verify" placeholder="Token or full &lt;meta name=&quot;p:domain_verify&quot; ...&gt;" value="' . esc_attr( $pinterest_verify ) . '"></p>';
+	echo '<p class="dm-field"><label class="dm-field-label" for="dm-bing-verify">Bing Webmaster verification</label><input id="dm-bing-verify" class="large-text" name="bing_verify" placeholder="Token or full &lt;meta name=&quot;msvalidate.01&quot; ...&gt;" value="' . esc_attr( $bing_verify ) . '"></p>';
+	echo '<p class="dm-field"><label class="dm-field-label" for="dm-ads-txt">Virtual <code>/ads.txt</code> (optional)</label><textarea id="dm-ads-txt" class="large-text code" rows="4" name="ads_txt" placeholder="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0">' . esc_textarea( $ads_txt ) . '</textarea><span class="description" style="display:block">Served at <code>/ads.txt</code> if no physical file exists.</span></p>';
+	echo '<hr>';
+	echo '<h3>Spam Comment Blocking <span class="dm-pill dm-pill--ok">' . absint( $spam_blocked ) . ' blocked</span></h3>';
+	echo '<p class="dm-field"><label><input type="hidden" name="spam_guard" value="0"><input type="checkbox" name="spam_guard" value="1" ' . checked( $spam_guard, true, false ) . '> Enable built-in spam blocking (honeypot, 2-second timer, link limit, BBCode &amp; pingback filter — zero CAPTCHA)</label></p>';
+	echo '<p class="dm-field"><label><input type="hidden" name="hide_comment_url" value="0"><input type="checkbox" name="hide_comment_url" value="1" ' . checked( $hide_url, true, false ) . '> Remove the Website URL spam-magnet field from comment forms</label></p>';
 	echo '<div class="dm-card-actions"><button type="submit" class="button button-primary">Save editorial settings</button></div></form>';
 
 	author_fields();
@@ -670,11 +689,15 @@ add_action( 'admin_post_daymark_save', function () {
 			$trimmed = strtoupper( trim( $v ) );
 			if ( '' !== $trimmed && ! valid_ga4_id( $trimmed ) ) { wp_die( 'Enter a valid GA4 Measurement ID (e.g. G-XXXXXXXXXX) or leave blank.' ); }
 			$o[ $key ] = $trimmed;
-		} elseif ( 'gsc_verify' === $key ) {
+		} elseif ( in_array( $key, [ 'gsc_verify', 'pinterest_verify', 'bing_verify' ], true ) ) {
 			$trimmed = trim( $v );
-			$clean = valid_gsc_token( $trimmed );
-			if ( '' !== $trimmed && '' === $clean ) { wp_die( 'Enter a valid Google Search Console verification token or meta tag, or leave blank.' ); }
+			$clean = valid_verify_token( $trimmed );
+			if ( '' !== $trimmed && '' === $clean ) { wp_die( 'Enter a valid verification token or meta tag, or leave blank.' ); }
 			$o[ $key ] = $clean;
+		} elseif ( 'ads_txt' === $key ) {
+			$o[ $key ] = sanitize_ads_txt( $v );
+		} elseif ( in_array( $key, [ 'spam_guard', 'hide_comment_url' ], true ) ) {
+			$o[ $key ] = '0' === $v ? '0' : '1';
 		} elseif ( str_ends_with( $key, '_group' ) ) {
 			$trimmed = trim( $v );
 			if ( ! preg_match( '/^[0-9]{0,64}$/D', $trimmed ) ) { wp_die( 'Invalid group ID.' ); }
