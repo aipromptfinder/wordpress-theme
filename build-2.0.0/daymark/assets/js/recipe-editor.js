@@ -21,7 +21,7 @@
   registerBlockType(recipe, {
     ...common, title: 'Daymark Recipe', icon: 'food',
     description: 'Build a recipe with ingredients, timed preparation and step photos.',
-    attributes: strings('summary', 'prep', 'cook', 'servings', 'cuisine', 'course'),
+    attributes: strings('summary', 'prep', 'cook', 'servings', 'cuisine', 'course', 'equipment', 'swaps', 'storage', 'nutrition'),
     edit(props) {
       const { clientId } = props;
       const { replaceInnerBlocks } = useDispatch('core/block-editor');
@@ -46,6 +46,12 @@
           field(props, 'cook', 'Cook (minutes)', 0, { type: 'number', min: 0, step: 1 }),
           field(props, 'servings', 'Servings', 0, { type: 'number', min: 1, step: 1 }),
           field(props, 'course', 'Course'), field(props, 'cuisine', 'Cuisine')),
+        el('details', { style: { marginBottom: 16 } },
+          el('summary', { style: { cursor: 'pointer' } }, 'Optional cooking notes'),
+          field(props, 'equipment', 'Equipment (one item per line)', 3),
+          field(props, 'swaps', 'Ingredient substitutions', 3),
+          field(props, 'storage', 'Storage and reheating', 3),
+          field(props, 'nutrition', 'Nutrition per serving (verified values only)', 3)),
         el(InnerBlocks, { template, templateLock: 'all', allowedBlocks: [ingredients, step], renderAppender: false }),
         el(Button, { variant: 'primary', style: { background: wine },
           onClick: () => replaceInnerBlocks(clientId, [...children, createBlock(step)], false)

@@ -8,8 +8,8 @@ function field_guide() {
 
 add_action( 'wp_enqueue_scripts', function () {
 	if ( ! field_guide() ) { return; }
-	wp_enqueue_style( 'daymark-guide', get_theme_file_uri( 'assets/css/guide.css' ), [ 'daymark' ], '1.2.0' );
-	wp_enqueue_script_module( 'daymark-guide', get_theme_file_uri( 'assets/js/guide.js' ), [], '1.2.0' );
+	wp_enqueue_style( 'daymark-guide', content_asset( 'assets/css/guide.css' ), [ 'daymark' ], '1.2.0' );
+	wp_enqueue_script_module( 'daymark-guide', content_asset( 'assets/js/guide.js' ), [], '1.2.0' );
 }, 1001 );
 
 function guide_steps() {

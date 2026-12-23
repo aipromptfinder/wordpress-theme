@@ -5,6 +5,7 @@ defined( 'ABSPATH' ) || exit;
 function modules() {
 	return [
 		'cut'        => 'Pinterest Save & Photo Covers',
+		'pin_clicks' => 'Pinterest Save click counts',
 		'speed'      => 'Guest speed optimizations',
 		'homepage'   => 'Editorial homepage',
 		'navigator'  => 'Homepage Outcome Navigator',
@@ -47,6 +48,7 @@ function module_groups() {
 			'metadata' => 'Author, updated date, and auto-calculated read time.',
 			'context'  => 'Compact header layout inside Facebook and in-app browsers.',
 			'cut'      => 'Pinterest Save controls and reader-made photo covers.',
+			'pin_clicks' => 'Count guest clicks on article Pinterest Save links. Stores one total per post. See Overview for results. Off in all presets.',
 			'quote'    => 'Shortcode for shareable pull-quote cards.',
 			'share'    => 'Automatic share and copy-link row on articles.',
 		],
@@ -98,8 +100,8 @@ function module_profiles() {
 		],
 		'growth' => [
 			'label'   => 'Full Growth Suite',
-			'desc'    => 'Enables every Daymark module including polls, in-app header, recirculation docks, ads, inline/delayed email capture, and tripwire offer.',
-			'modules' => array_keys( modules() ),
+			'desc'    => 'Enables polls, in-app header, recirculation docks, ads, email capture and tripwire offer. Pinterest click counts stay off.',
+			'modules' => array_diff( array_keys( modules() ), [ 'pin_clicks' ] ),
 		],
 	];
 }
@@ -107,6 +109,8 @@ function module_profiles() {
 function fields( $tab, $cat ) {
 	if ( 'ads' === $tab ) {
 		$f = [ 'frequency'=>'Paragraph interval (minimum 2)', 'preview'=>'Placeholder preview mode' ];
+		$f['excluded_posts'] = 'Excluded post IDs';
+		$f['excluded_categories'] = 'Excluded category IDs';
 		foreach ( slots() as $key=>$label ) { $f[ 'ad_' . $key ] = $label; }
 		return $f;
 	}
@@ -182,7 +186,7 @@ function theme_version() {
 		$v = wp_get_theme()->get( 'Version' );
 		if ( is_string( $v ) && '' !== $v ) { return $v; }
 	}
-	return '2.0.0';
+	return '2.4.0';
 }
 
 add_action( 'admin_menu', function () {
@@ -313,7 +317,33 @@ function render_overview_tab( $checks ) {
 	echo '</div></section>';
 	echo '</div>';
 
+	render_delivery_summary();
+	render_pin_clicks();
 	render_audit_card( 15 );
+}
+
+function render_delivery_summary() {
+	global $wpdb;
+	if ( '1.5.0' !== get_option( 'daymark_storage_version' ) ) { return; }
+	$rows = $wpdb->get_results( $wpdb->prepare(
+		'SELECT source_post, COUNT(*) AS signups, SUM(CASE WHEN synced=0 THEN 1 ELSE 0 END) AS pending
+		 FROM %i WHERE created >= %s GROUP BY source_post ORDER BY signups DESC, source_post LIMIT 5',
+		table( 'subscribers' ), gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS )
+	) );
+	echo '<section class="dm-card"><h2>Top signup sources · Last 30 days</h2><p class="dm-muted">Counts reflect retained signup records. Pending means local only or awaiting MailerLite sync.</p>';
+	if ( $wpdb->last_error ) {
+		echo '<p>Subscriber data unavailable. Check Security Center.</p>';
+	} elseif ( ! $rows ) {
+		echo '<p>No retained signups in this period.</p>';
+	} else {
+		echo '<table class="widefat striped"><thead><tr><th>Source</th><th>Signups</th><th>Pending</th></tr></thead><tbody>';
+		foreach ( $rows as $row ) {
+			$title = $row->source_post ? ( get_the_title( $row->source_post ) ?: 'Deleted post' ) : 'Homepage or unknown';
+			echo '<tr><td>' . esc_html( $title ) . '</td><td>' . absint( $row->signups ) . '</td><td>' . absint( $row->pending ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+	echo '</section>';
 }
 
 function render_modules_tab() {
@@ -365,6 +395,9 @@ function render_ads_tab() {
 	echo '<p class="dm-field"><label class="dm-field-label" for="dm-ad-frequency">Paragraph interval (minimum 2)</label><input id="dm-ad-frequency" class="small-text" type="number" min="2" max="20" name="frequency" value="' . esc_attr( (string) $frequency ) . '"><small class="dm-help">Spacing between automatic in-content slots.</small></p>';
 	echo '<label class="daymark-switch"><input type="checkbox" name="preview" value="1" ' . checked( $preview, true, false ) . '><span class="dm-switch-copy"><strong>Placeholder preview mode</strong><small>Show labeled boxes where ad code is empty.</small></span></label>';
 	echo '</div>';
+	foreach ( [ 'excluded_posts'=>'Exclude post IDs', 'excluded_categories'=>'Exclude category IDs' ] as $key=>$label ) {
+		echo '<p><label>' . esc_html( $label ) . ' <input class="regular-text" type="text" name="' . esc_attr( $key ) . '" value="' . esc_attr( implode( ', ', (array) opt( $key, [] ) ) ) . '" placeholder="Comma-separated IDs"></label></p>';
+	}
 	echo '<div class="dm-slot-grid">';
 	foreach ( slots() as $key => $label ) {
 		$code = (string) opt( 'ad_' . $key );
@@ -376,7 +409,8 @@ function render_ads_tab() {
 		echo '<label class="screen-reader-text" for="dm-ad-' . esc_attr( $key ) . '">' . esc_html( $label ) . ' code</label>';
 		echo '<textarea id="dm-ad-' . esc_attr( $key ) . '" class="large-text code" rows="4" name="' . esc_attr( 'ad_' . $key ) . '" placeholder="Paste ad script for ' . esc_attr( $label ) . '">' . esc_textarea( $code ) . '</textarea></div>';
 	}
-	echo '</div><div class="dm-card-actions"><button type="submit" class="button button-primary">Save ad settings</button></div></form>';
+	echo '</div><label class="daymark-switch"><input type="checkbox" name="confirm_ad_code" value="1"><span class="dm-switch-copy"><strong>I reviewed and approve these ad code changes</strong><small>Required when adding, editing or removing code. Only use trusted providers. Scripts can read page content and visitor input.</small></span></label>';
+	echo '<div class="dm-card-actions"><button type="submit" class="button button-primary">Save ad settings</button></div></form>';
 }
 
 function render_email_tab( $cat, $subs ) {
@@ -414,8 +448,14 @@ function render_email_tab( $cat, $subs ) {
 	echo '<input type="hidden" name="action" value="daymark_save"><input type="hidden" name="tab" value="email"><input type="hidden" name="category" value="' . absint( $cat ) . '">';
 	wp_nonce_field( 'daymark_save_email' . $cat );
 	echo '<div class="dm-grid-2">';
-	echo '<p class="dm-field"><label class="dm-field-label" for="dm-ml-token">MailerLite API token (blank retains existing)</label><input id="dm-ml-token" class="regular-text" type="password" name="token" autocomplete="new-password" placeholder="' . esc_attr( 'missing' === $src ? 'Paste MailerLite token' : 'Configured via ' . $src ) . '"></p>';
-	echo '<label class="daymark-switch"><input type="checkbox" name="clear" value="1"><span class="dm-switch-copy"><strong>Remove stored database token</strong><small>Does not affect wp-config.php or environment tokens.</small></span></label>';
+	if ( server_managed_token() ) {
+		echo '<p class="dm-field">MailerLite credentials are managed through ' . esc_html( $src ) . '. Change DAYMARK_MAILERLITE_TOKEN on the server.</p>';
+	} else {
+		echo '<p class="dm-field"><label class="dm-field-label" for="dm-ml-token">MailerLite API token (blank retains existing)</label><input id="dm-ml-token" class="regular-text" type="password" name="token" autocomplete="new-password"><small class="dm-help">This field stores the token in WordPress. For production, set DAYMARK_MAILERLITE_TOKEN on the server instead.</small></p>';
+	}
+	if ( opt( 'token' ) ) {
+		echo '<label class="daymark-switch"><input type="checkbox" name="clear" value="1"><span class="dm-switch-copy"><strong>Remove stored database token</strong><small>Does not affect wp-config.php or environment tokens.</small></span></label>';
+	}
 	foreach ( [ 'title'=>'Headline','pitch'=>'Short pitch','image'=>'Preview attachment ID','url'=>'Download URL','group'=>'MailerLite group ID','thanks'=>'Same-site thank-you page URL' ] as $k => $label ) {
 		$field = "gift_{$cat}_$k";
 		$val = (string) opt( $field );
@@ -518,14 +558,15 @@ function render_trust_tab() {
 
 function render_audit_card( $limit = 15 ) {
 	$events = array_slice( (array) get_option( 'daymark_security_events', [] ), 0, $limit );
-	echo '<section class="dm-card"><h2>Recent Settings Activity</h2><p class="dm-muted">Last 50 changes, logged without emails, credentials, or ad script contents.</p>';
+	echo '<section class="dm-card"><h2>Recent Settings Activity</h2><p class="dm-muted">Up to 50 changes retained with WordPress user IDs. No email addresses, credentials or script contents.</p>';
 	if ( ! $events ) {
 		echo '<p class="dm-muted">No settings changes logged yet.</p>';
 	} else {
 		echo '<ul class="dm-audit-list">';
 		foreach ( $events as $row ) {
 			$time = isset( $row['time'] ) ? wp_date( 'Y-m-d H:i T', (int) $row['time'] ) : '';
-			echo '<li><time>' . esc_html( $time ) . '</time><span>' . esc_html( (string) ( $row['event'] ?? '' ) ) . '</span></li>';
+			$actor = empty( $row['user_id'] ) ? 'User unknown' : 'User #' . absint( $row['user_id'] );
+			echo '<li><time>' . esc_html( $time ) . '</time><span>' . esc_html( $actor . ' · ' . ( $row['event'] ?? '' ) ) . '</span></li>';
 		}
 		echo '</ul>';
 	}
@@ -557,7 +598,20 @@ add_action( 'admin_post_daymark_save', function () {
 	if ( 'modules' === $tab ) {
 		$o['enabled'] = array_values( array_intersect( array_keys( modules() ), array_map( 'sanitize_key', (array) ( $_POST['enabled'] ?? [] ) ) ) );
 	}
+	$changed_slots = [];
+	$old_token = $o['token'] ?? '';
 	foreach ( fields( $tab, $cat ) as $key => $label ) {
+		if ( in_array( $key, [ 'excluded_posts', 'excluded_categories' ], true ) ) {
+			if ( ! isset( $_POST[ $key ] ) ) { continue; }
+			$ids = wp_unslash( $_POST[ $key ] );
+			if ( ! is_string( $ids ) || strlen( $ids ) > 4096 || ! preg_match( '/^[0-9,\s]*$/D', $ids ) ) {
+				wp_die( 'Enter only numeric IDs separated by commas.' );
+			}
+			$o[ $key ] = array_values( array_filter( wp_parse_id_list( $ids ) ) );
+			continue;
+		}
+		// Only an explicitly submitted empty textarea should clear a placement.
+		if ( str_starts_with( $key, 'ad_' ) && ! isset( $_POST[ $key ] ) ) { continue; }
 		$v = wp_unslash( $_POST[ $key ] ?? '' );
 		if ( ! is_string( $v ) ) { continue; }
 		if ( 'clear' === $key ) {
@@ -571,6 +625,8 @@ add_action( 'admin_post_daymark_save', function () {
 		if ( 'token' === $key ) {
 			$trimmed = trim( $v );
 			if ( '' === $trimmed ) { continue; }
+			if ( server_managed_token() ) { wp_die( 'MailerLite credentials are managed on the server.' ); }
+			if ( '1' === ( $_POST['clear'] ?? '' ) ) { wp_die( 'Choose either replacement or removal of the stored token.' ); }
 			if ( ! preg_match( '/\A[!-~]{1,4096}\z/', $trimmed ) ) { wp_die( 'Invalid API credential.' ); }
 			$o['token'] = $trimmed;
 			continue;
@@ -579,7 +635,14 @@ add_action( 'admin_post_daymark_save', function () {
 			wp_die( 'Field exceeds the size limit.' );
 		}
 		if ( str_starts_with( $key, 'ad_' ) ) {
-			$o[ $key ] = trim( $v );
+			// Browsers normalize textarea line endings even on a settings-only save.
+			$code = str_replace( [ "\r\n", "\r" ], "\n", trim( $v ) );
+			if ( $code === str_replace( [ "\r\n", "\r" ], "\n", trim( $o[ $key ] ?? '' ) ) ) { continue; }
+			if ( '1' !== ( $_POST['confirm_ad_code'] ?? '' ) ) {
+				wp_die( 'Review and confirm ad code changes before saving.', '', [ 'back_link' => true ] );
+			}
+			$changed_slots[] = $label;
+			$o[ $key ] = $code;
 		} elseif ( preg_match( '/(_url|_thanks|checkout)$/', $key ) ) {
 			$trimmed = trim( $v );
 			if ( '' !== $trimmed && ! safe_destination( $trimmed, str_ends_with( $key, '_thanks' ) ) ) {
@@ -601,7 +664,13 @@ add_action( 'admin_post_daymark_save', function () {
 		}
 	}
 	if ( update_option( 'daymark_settings', $o, false ) ) {
-		audit( 'Settings updated · ' . $tab );
+		if ( $changed_slots ) {
+			audit( 'Ad code changed · ' . implode( ', ', $changed_slots ) );
+		} elseif ( $old_token !== ( $o['token'] ?? '' ) ) {
+			audit( empty( $o['token'] ) ? 'Database token removed' : 'Database token updated' );
+		} else {
+			audit( 'Settings updated · ' . $tab );
+		}
 	}
 	wp_safe_redirect( add_query_arg( [ 'page' => 'daymark', 'tab' => $tab, 'category' => $cat, 'dm_notice' => 'saved' ], admin_url( 'admin.php' ) ) );
 	exit;
@@ -636,9 +705,11 @@ add_action( 'admin_post_daymark_author', function () {
 
 add_action( 'admin_enqueue_scripts', function ( $screen ) {
 	if ( 'toplevel_page_daymark' === $screen ) {
-		wp_enqueue_style( 'daymark-admin', get_theme_file_uri( 'assets/css/admin.css' ), [], '2.0.0' );
+		$admin_ver = (string) ( @filemtime( ROOT . 'assets/css/admin.css' ) ?: '2.4.0' );
+		wp_enqueue_style( 'daymark-admin', get_theme_file_uri( 'assets/css/admin.css' ), [], $admin_ver );
 		if ( 'importer' === sanitize_key( $_GET['tab'] ?? '' ) ) {
-			wp_enqueue_script( 'daymark-importer', get_theme_file_uri( 'assets/js/html-importer.js' ), [], '2.0.0', true );
+			$imp_ver = (string) ( @filemtime( ROOT . 'assets/js/html-importer.js' ) ?: '2.4.0' );
+			wp_enqueue_script( 'daymark-importer', get_theme_file_uri( 'assets/js/html-importer.js' ), [], $imp_ver, true );
 		}
 	}
 } );

@@ -17,6 +17,15 @@ function looks() {
 		'news'=>[ 'Editorial News / Discover','#B91C1C','#1E3A8A','#F8FAFC','#EEF2F6','Cambria,Georgia,serif',6 ],
 	];
 }
+function font_pairs() {
+	return [
+		'preset'    => [ 'Match selected Look', '' ],
+		'editorial' => [ 'Editorial Serif', '"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif' ],
+		'modern'    => [ 'Modern Sans', '"Avenir Next","Bahnschrift","Segoe UI",sans-serif' ],
+		'classic'   => [ 'Classic Serif', 'Cambria,Georgia,serif' ],
+		'rounded'   => [ 'Friendly Rounded', 'ui-rounded,"Trebuchet MS","Segoe UI",sans-serif' ],
+	];
+}
 function design_topics() {
 	return [
 		'general'  => 'Editorial',
@@ -28,6 +37,8 @@ function design_topics() {
 }
 function sliders() {
 	return [
+		'weight'=>[ 'Heading weight',400,900,100,700,'' ],
+		'scale'=>[ 'Article heading size (%)',85,125,5,100,'' ],
 		'size'=>[ 'Body size (px)',15,20,1,17,'px' ],
 		'leading'=>[ 'Line height',1.5,1.9,.01,1.72,'' ],
 		'width'=>[ 'Reading width (ch)',60,75,1,66,'ch' ],
@@ -38,44 +49,77 @@ function sliders() {
 }
 function validate_design( $key, $v ) {
 	if ( 'look' === $key ) { return is_string( $v ) && isset( looks()[ $v ] ) ? $v : null; }
-	if ( in_array( $key, [ 'accent','paper' ], true ) ) { return is_string( $v ) && $v ? sanitize_hex_color( $v ) : null; }
+	if ( 'link' === $key && '' === $v ) { return ''; }
+	if ( 'font_pair' === $key ) { return is_string( $v ) && isset( font_pairs()[ $v ] ) ? $v : null; }
+	if ( in_array( $key, [ 'accent','secondary','paper','ink','link' ], true ) ) { return is_string( $v ) && $v ? sanitize_hex_color( $v ) : null; }
 	if ( ! isset( sliders()[ $key ] ) || ! is_numeric( $v ) ) { return null; }
 	[ ,$min,$max,$step ] = sliders()[ $key ];
 	return max( $min, min( $max, round( (float) $v / $step ) * $step ) );
 }
+function look_defaults( $look ) {
+	$p = looks()[ $look ];
+	$tokens = look_tokens( $look );
+	return [
+		'accent'=>$p[1], 'secondary'=>$p[2], 'paper'=>$p[3], 'ink'=>$tokens['ink'], 'link'=>'',
+		'font_pair'=>'preset', 'radius'=>$p[6], 'weight'=>(int) $tokens['display-weight'], 'scale'=>sliders()['scale'][4],
+	];
+}
 function settings() {
 	$look = validate_design( 'look', get_theme_mod( 'dm_look', 'neutral' ) ) ?: 'neutral';
-	$p = looks()[ $look ];
-	$values = [ 'look'=>$look,'accent'=>$p[1],'paper'=>$p[3] ];
-	foreach ( sliders() as $key=>$config ) { $values[ $key ] = 'radius' === $key ? $p[6] : $config[4]; }
+	$values = [ 'look'=>$look ] + look_defaults( $look );
+	foreach ( sliders() as $key=>$config ) { $values[ $key ] ??= $config[4]; }
 	foreach ( $values as $key=>$default ) { $values[ $key ] = validate_design( $key, get_theme_mod( 'dm_' . $key, $default ) ) ?? $default; }
 	return $values;
+}
+// Shared by the published stylesheet and the Customizer preview.
+function look_tokens( $look ) {
+	$inks = [ 'linen'=>'#2c241d', 'berry'=>'#2c1b18', 'indigo'=>'#15152c', 'playful'=>'#27213f', 'news'=>'#132343' ];
+	$muted = [ 'linen'=>'#6c6055', 'berry'=>'#745d55', 'indigo'=>'#5a5975', 'playful'=>'#625b76' ];
+	$accent_ink = [ 'linen'=>'#fff9f0', 'berry'=>'#fffaf4' ];
+	$third = [ 'berry'=>'#3e6a51', 'indigo'=>'#1fa594', 'playful'=>'#ffc43d' ];
+	$ink = $inks[ $look ] ?? '#181d26';
+	return [
+		'ink'            => $ink,
+		'muted'          => $muted[ $look ] ?? 'color-mix(in srgb,var(--ink) 68%,var(--paper))',
+		'display-weight' => in_array( $look, [ 'linen', 'berry' ], true ) ? '400' : '700',
+		'accent-ink'     => $accent_ink[ $look ] ?? '#ffffff',
+		'accent-3'       => $third[ $look ] ?? '#c2874a',
+		'line'           => 'color-mix(in srgb,var(--ink) 14%,transparent)',
+		'rule'           => 'color-mix(in srgb,var(--ink) 22%,transparent)',
+	];
 }
 function design_css() {
 	if ( ! on( 'design' ) ) { return ''; }
 	$v = settings();
-	$look = $v['look'];
-	$p = looks()[ $look ];
-	$ink_map = [ 'linen'=>'#2c241d', 'berry'=>'#2c1b18', 'indigo'=>'#15152c', 'playful'=>'#27213f', 'news'=>'#132343' ];
-	$muted_map = [ 'linen'=>'#6c6055', 'berry'=>'#745d55', 'indigo'=>'#5a5975', 'playful'=>'#625b76' ];
-	$weight_map = [ 'linen'=>'400', 'berry'=>'400', 'indigo'=>'700', 'playful'=>'700' ];
-	$accent_ink_map = [ 'linen'=>'#fff9f0', 'berry'=>'#fffaf4', 'indigo'=>'#ffffff', 'playful'=>'#ffffff' ];
-	$accent3_map = [ 'linen'=>'#c2874a', 'berry'=>'#3e6a51', 'indigo'=>'#1fa594', 'playful'=>'#ffc43d' ];
-	$ink = $ink_map[ $look ] ?? '#181d26';
-	$muted = $muted_map[ $look ] ?? 'color-mix(in srgb,' . $ink . ' 68%,' . $v['paper'] . ')';
+	$p = looks()[ $v['look'] ];
+	$display = font_pairs()[ $v['font_pair'] ][1] ?: $p[5];
+	$fixed = look_tokens( $v['look'] );
+	$fixed['ink'] = $v['ink'];
+	$fixed['display-weight'] = $v['weight'];
 	$tokens = [
-		'accent'=>$v['accent'],'paper'=>$v['paper'],'secondary'=>$p[2],'surface'=>$p[4],'display'=>$p[5],'ink'=>$ink,
+		'accent'=>$v['accent'],'paper'=>$v['paper'],'secondary'=>$v['secondary'],'surface'=>$p[4],'display'=>$display,'ink'=>$fixed['ink'],'link'=>$v['link'] ?: 'var(--action)',
 	];
 	foreach ( sliders() as $key=>$config ) { $tokens[ $key ] = $v[ $key ] . $config[5]; }
 	$css = ':root{';
 	foreach ( $tokens as $k=>$val ) { $css .= '--theme-' . $k . ':' . $val . ';'; }
-	// Plain hex values on --paper/--soft/--ink/--accent so Canvas 2D Pin Studio reads them cleanly.
-	$css .= '--paper:' . $v['paper'] . ';--soft:' . $p[4] . ';--ink:' . $ink . ';--muted:' . $muted . ';';
-	$css .= '--accent:' . $v['accent'] . ';--accent-2:' . $p[2] . ';--accent-3:' . ( $accent3_map[ $look ] ?? '#c2874a' ) . ';--accent-ink:' . ( $accent_ink_map[ $look ] ?? '#ffffff' ) . ';';
-	$css .= '--display:' . $p[5] . ';--display-weight:' . ( $weight_map[ $look ] ?? '700' ) . ';';
-	$css .= '--hero-radius:' . ( max( 8, (int) $v['radius'] + 4 ) ) . 'px;--card-radius:' . max( 4, (int) $v['radius'] ) . 'px;--radius-lg:' . ( max( 12, (int) $v['radius'] + 8 ) ) . 'px;';
-	$css .= '--line:color-mix(in srgb,' . $ink . ' 14%,transparent);--rule:color-mix(in srgb,' . $ink . ' 22%,transparent);--focus:' . $v['accent'] . ';';
-	return $css . '}';
+	// Pin Studio reads literal hex values for paper, soft, ink and accent.
+	$fixed += [
+		'paper'       => $v['paper'],
+		'soft'        => $p[4],
+		'accent'      => $v['accent'],
+		'accent-2'    => $v['secondary'],
+		'display'     => $display,
+		'hero-radius' => max( 8, (int) $v['radius'] + 4 ) . 'px',
+		'card-radius' => max( 4, (int) $v['radius'] ) . 'px',
+		'radius-lg'   => max( 12, (int) $v['radius'] + 8 ) . 'px',
+		'focus'       => $v['accent'],
+	];
+	foreach ( $fixed as $k=>$val ) { $css .= '--' . $k . ':' . $val . ';'; }
+	// Match the reading stylesheet's fluid sizes without scaling recipe UI or navigation.
+	return $css . '}a{color:var(--theme-link)}'
+		. '.single-post .story-head h1{font-size:calc(clamp(2rem,4.4vw,3.45rem)*var(--theme-scale)/100)}'
+		. '.single-post .entry-content>h2{font-size:calc(clamp(1.54rem,3vw,2.12rem)*var(--theme-scale)/100)}'
+		. '.single-post .entry-content>h3{font-size:calc(1.28em*var(--theme-scale)/100)}';
 }
 add_filter( 'body_class', function ( $classes ) {
 	if ( on( 'design' ) ) {
@@ -86,15 +130,18 @@ add_filter( 'body_class', function ( $classes ) {
 add_action( 'customize_register', function ( $wp ) {
 	if ( ! on( 'design' ) ) { return; }
 	$wp->add_panel( 'dm_design', [ 'title'=>'Theme Design & Presets','priority'=>25 ] );
-	$wp->add_section( 'dm_style', [ 'panel'=>'dm_design','title'=>'Looks and colors','description'=>'Changing the look replaces accent, background and corner radius.' ] );
+	$wp->add_section( 'dm_style', [ 'panel'=>'dm_design','title'=>'Looks and colors','description'=>'Pick your Look first — changing the Look resets colors, heading styles, font, and radius. Click Publish to apply across all tabs.' ] );
 	$wp->add_section( 'dm_read', [ 'panel'=>'dm_design','title'=>'Reading and layout' ] );
 	foreach ( settings() as $key=>$v ) {
 		$id = 'dm_' . $key;
 		$wp->add_setting( $id, [ 'default'=>$v,'transport'=>'postMessage','sanitize_callback'=>function ( $value ) use ( $key ) { return validate_design( $key, $value ); } ] );
 		if ( 'look' === $key ) {
 			$wp->add_control( $id, [ 'type'=>'select','section'=>'dm_style','label'=>'One-click look','choices'=>array_map( fn( $p )=>$p[0], looks() ) ] );
-		} elseif ( in_array( $key, [ 'accent','paper' ], true ) ) {
-			$wp->add_control( new \WP_Customize_Color_Control( $wp, $id, [ 'section'=>'dm_style','label'=>'accent' === $key ? 'Primary accent' : 'Page background' ] ) );
+		} elseif ( 'font_pair' === $key ) {
+			$wp->add_control( $id, [ 'type'=>'select','section'=>'dm_style','label'=>'Font pairing','choices'=>array_map( fn( $p )=>$p[0], font_pairs() ) ] );
+		} elseif ( in_array( $key, [ 'accent','secondary','paper','ink','link' ], true ) ) {
+			$labels = [ 'accent'=>'Primary accent','secondary'=>'Secondary accent','paper'=>'Page background','ink'=>'Text color','link'=>'Link color (clear to match accent)' ];
+			$wp->add_control( new \WP_Customize_Color_Control( $wp, $id, [ 'section'=>'dm_style','label'=>$labels[ $key ] ] ) );
 		} else {
 			[ $label,$min,$max,$step ] = sliders()[ $key ];
 			$wp->add_control( $id, [ 'type'=>'range','section'=>'dm_read','label'=>$label,'input_attrs'=>compact( 'min','max','step' ) ] );
@@ -105,7 +152,14 @@ function custom_script( $dependency ) {
 	if ( ! on( 'design' ) ) { return; }
 	$ver = (string) ( @filemtime( ROOT . 'assets/js/customizer-preview.js' ) ?: '2.0.0' );
 	wp_enqueue_script( 'daymark-design', get_theme_file_uri( 'assets/js/customizer-preview.js' ), [ $dependency ], $ver, true );
-	wp_add_inline_script( 'daymark-design', 'window.daymarkDesign=' . wp_json_encode( [ 'controls'=>'customize-controls' === $dependency,'looks'=>looks(),'sliders'=>sliders() ] ) . ';', 'before' );
+	$data = [ 'controls'=>'customize-controls' === $dependency, 'looks'=>looks() ];
+	foreach ( array_keys( $data['looks'] ) as $look ) { $data['defaults'][ $look ] = look_defaults( $look ); }
+	if ( ! $data['controls'] ) {
+		$data['sliders'] = sliders();
+		$data['fontPairs'] = font_pairs();
+		foreach ( array_keys( $data['looks'] ) as $look ) { $data['tokens'][ $look ] = look_tokens( $look ); }
+	}
+	wp_add_inline_script( 'daymark-design', 'window.daymarkDesign=' . wp_json_encode( $data ) . ';', 'before' );
 }
 add_action( 'customize_preview_init', function () { custom_script( 'customize-preview' ); } );
 add_action( 'customize_controls_enqueue_scripts', function () { custom_script( 'customize-controls' ); } );
@@ -183,10 +237,7 @@ add_action( 'admin_post_daymark_apply_look', function () {
 	if ( null === $look ) { wp_die( 'Invalid design look.' ); }
 	$p = looks()[ $look ];
 	set_theme_mod( 'dm_look', $look );
-	set_theme_mod( 'dm_accent', $p[1] );
-	set_theme_mod( 'dm_paper', $p[3] );
-	set_theme_mod( 'dm_radius', $p[6] );
-	wp_cache_flush();
+	foreach ( look_defaults( $look ) as $key=>$value ) { set_theme_mod( 'dm_' . $key, $value ); }
 	audit( 'Design look activated · ' . $p[0] );
 	wp_safe_redirect( admin_url( 'admin.php?page=daymark&tab=design&dm_notice=look_applied' ) );
 	exit;
@@ -210,6 +261,19 @@ add_action( 'admin_post_daymark_export', function () {
 	echo wp_json_encode( settings(), JSON_PRETTY_PRINT );
 	exit;
 } );
+function imported_design_values( array $input ) {
+	$values = [];
+	$imp_look = validate_design( 'look', $input['look'] ?? null );
+	if ( null === $imp_look ) { return null; }
+	$legacy = look_defaults( $imp_look );
+	unset( $legacy['accent'], $legacy['paper'], $legacy['radius'] );
+	foreach ( settings() as $k=>$v ) {
+		$raw = array_key_exists( $k, $input ) ? $input[ $k ] : ( $legacy[ $k ] ?? null );
+		$values[ $k ] = validate_design( $k, $raw );
+		if ( null === $values[ $k ] ) { return null; }
+	}
+	return $values;
+}
 function change_design( $reset ) {
 	guard( $reset ? 'daymark_reset' : 'daymark_import' );
 	if ( ! current_user_can( 'edit_theme_options' ) ) { wp_die( 'Access denied.' ); }
@@ -219,10 +283,8 @@ function change_design( $reset ) {
 		if ( ! isset( $f['tmp_name'] ) || $f['error'] || ! is_uploaded_file( $f['tmp_name'] ) || filesize( $f['tmp_name'] ) > 16384 ) { wp_die( 'Select a valid design file under 16 KB.' ); }
 		$input = json_decode( file_get_contents( $f['tmp_name'] ), true );
 		if ( ! is_array( $input ) ) { wp_die( 'Invalid JSON.' ); }
-		foreach ( settings() as $k=>$v ) {
-			$values[ $k ] = validate_design( $k, $input[ $k ] ?? null );
-			if ( null === $values[ $k ] ) { wp_die( 'Invalid or incomplete Daymark design.' ); }
-		}
+		$values = imported_design_values( $input );
+		if ( null === $values ) { wp_die( 'Invalid or incomplete Daymark design.' ); }
 	}
 	foreach ( settings() as $key=>$default ) {
 		if ( $reset ) { remove_theme_mod( 'dm_' . $key ); } else { set_theme_mod( 'dm_' . $key, $values[ $key ] ); }
@@ -233,4 +295,23 @@ function change_design( $reset ) {
 }
 add_action( 'admin_post_daymark_import', function () { change_design( false ); } );
 add_action( 'admin_post_daymark_reset', function () { change_design( true ); } );
-add_action( 'customize_save_after', function () { wp_cache_flush(); } );
+
+// Core updates the theme_mods option cache on write. Notify page-cache adapters
+// once per site per request, after multi-setting changes.
+function design_option_changed( $option, $old, $new ) {
+	static $scheduled = [];
+	if ( ! str_starts_with( $option, 'theme_mods_' ) || $option !== 'theme_mods_' . get_stylesheet() ) { return; }
+	$site = get_current_blog_id();
+	if ( isset( $scheduled[ $site ] ) ) { return; }
+	foreach ( (array) $old + (array) $new as $key => $_ ) {
+		if ( ! str_starts_with( (string) $key, 'dm_' ) || ( $old[ $key ] ?? null ) === ( $new[ $key ] ?? null ) ) { continue; }
+		$scheduled[ $site ] = true;
+		add_action( 'shutdown', static function () use ( $site ) { do_action( 'daymark_design_changed', $site ); } );
+		break;
+	}
+}
+add_action( 'updated_option', __NAMESPACE__ . '\design_option_changed', 10, 3 );
+add_action( 'added_option', static function ( $option, $value ) { design_option_changed( $option, [], $value ); }, 10, 2 );
+add_action( 'delete_option', static function ( $option ) {
+	if ( str_starts_with( $option, 'theme_mods_' ) ) { design_option_changed( $option, get_option( $option ), [] ); }
+} );

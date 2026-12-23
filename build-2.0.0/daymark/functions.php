@@ -2,26 +2,6 @@
 namespace Daymark;
 defined( 'ABSPATH' ) || exit;
 const ROOT = __DIR__ . '/';
-function opt( $key, $fallback = '' ) {
-	if ( 'enabled' === $key ) { $fallback = defaults(); }
-	return get_option( 'daymark_settings', [] )[ $key ] ?? $fallback;
-}
-function on( $key ) {
-	return in_array( $key, opt( 'enabled', defaults() ), true );
-}
-function story() {
-	return is_singular( 'post' ) && ! is_feed() && ! post_password_required( get_queried_object_id() );
-}
-function entry() {
-	return story() && get_the_ID() === get_queried_object_id();
-}
-function picture( $id, $size = 'thumbnail' ) {
-	return wp_get_attachment_image( absint( $id ), $size, false, [ 'loading' => 'lazy', 'fetchpriority' => 'auto' ] );
-}
-function table( $suffix ) {
-	global $wpdb;
-	return $wpdb->prefix . 'theme_' . $suffix;
-}
 foreach ( glob( ROOT . 'inc/*.php' ) as $module ) {
 	require_once $module;
 }
@@ -96,9 +76,6 @@ function endpoint( $name, $callback ) {
 }
 function form_attrs( $name, $id ) {
 	return ' data-api="' . esc_url( rest_url( 'daymark/v1/' . $name ) ) . '" data-post="' . absint( $id ) . '" data-token="' . esc_attr( wp_create_nonce( "daymark_$name$id" ) ) . '" data-rest="' . esc_attr( is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '' ) . '"';
-}
-function defaults() {
-	return [ 'cut','speed','homepage','navigator','studios','pin_studio','design','setup','metadata','context','pill','badge','dock','poll','guardian','robots','schema','quote','reading','progress','toc','inline','grid','pins','author','disclosure','offer' ];
 }
 add_action( 'after_setup_theme', function () {
 	foreach ( [ 'title-tag','post-thumbnails','custom-logo','automatic-feed-links','responsive-embeds' ] as $support ) {

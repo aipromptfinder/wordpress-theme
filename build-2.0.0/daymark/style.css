@@ -1,6 +1,6 @@
 /*
 Theme Name: Daymark
-Version: 2.0.0
+Version: 2.4.0
 Requires at least: 6.6
 Requires PHP: 8.0
 Author: Daymark
@@ -9,19 +9,4 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Description: Universal editorial and interactive niche theme for Pinterest blogs: zero page builders, zero jQuery, native studios, and HTML-to-Gutenberg importer.
 Text Domain: daymark
 */
-:root{
- --theme-accent:#046bd2;--theme-secondary:#15803d;--theme-paper:#fff;--theme-surface:#f3f4f6;--theme-ink:#181d26;
- --theme-font:system-ui,-apple-system,"Segoe UI",sans-serif;--theme-display:var(--theme-font);
- --theme-size:17px;--theme-leading:1.72;--theme-width:66ch;--theme-radius:8px;--theme-progress:3px;--theme-padding:5px;
- --ui:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
- --display:var(--theme-display);--display-weight:700;
- --paper:var(--theme-paper);--soft:var(--theme-surface);--ink:var(--theme-ink);
- --muted:color-mix(in srgb,var(--theme-ink) 68%,var(--theme-paper));
- --accent:var(--theme-accent);--accent-2:var(--theme-secondary);--accent-3:#c2874a;--accent-ink:#ffffff;
- --line:color-mix(in srgb,var(--theme-ink) 14%,transparent);
- --rule:color-mix(in srgb,var(--theme-ink) 20%,transparent);
- --focus:var(--theme-accent);
- --hero-radius:20px;--card-radius:14px;--radius-lg:24px;
- --action:color-mix(in srgb,var(--theme-accent) 88%,#111);
- --max:1260px;--gutter:clamp(18px,4vw,44px);
-}
+:root{--theme-accent:#046bd2;--theme-secondary:#15803d;--theme-paper:#fff;--theme-surface:#f3f4f6;--theme-ink:#181d26;--theme-font:system-ui,-apple-system,"Segoe UI",sans-serif;--theme-display:var(--theme-font);--theme-size:17px;--theme-leading:1.72;--theme-width:66ch;--theme-radius:8px;--theme-progress:3px;--theme-padding:5px;--ui:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;--display:var(--theme-display);--display-weight:700;--paper:var(--theme-paper);--soft:var(--theme-surface);--ink:var(--theme-ink);--muted:color-mix(in srgb,var(--theme-ink) 68%,var(--theme-paper));--accent:var(--theme-accent);--accent-2:var(--theme-secondary);--accent-3:#c2874a;--accent-ink:#ffffff;--line:color-mix(in srgb,var(--theme-ink) 14%,transparent);--rule:color-mix(in srgb,var(--theme-ink) 20%,transparent);--focus:var(--theme-accent);--hero-radius:20px;--card-radius:14px;--radius-lg:24px;--action:color-mix(in srgb,var(--theme-accent) 88%,#111);--max:1260px;--gutter:clamp(18px,4vw,44px);}

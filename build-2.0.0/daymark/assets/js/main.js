@@ -105,7 +105,8 @@
   const discover = document.body.classList.contains('is-discover');
   let blocked = expiry(pause) > Date.now() && isFinite(expiry(pause));
   let dismissed = !!read('daymarkDock', true), closed = false, intent = false, elapsed = false;
-  let last = scrollY, lastTime = performance.now(), peak = 0, pending = false;
+  // Avoid forcing layout during script evaluation. Initialize on the first frame.
+  let last, lastTime = performance.now(), peak = 0, pending = false;
   function suppress() {
     blocked = true;
     persist(pause, Date.now() + 14 * day, 14);
@@ -149,7 +150,7 @@
     const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, bottom - rect.top - innerHeight)));
     if (bar) bar.style.transform = 'scaleX(' + progress + ')';
     peak = Math.max(peak, progress);
-    const up = last - scrollY;
+    const up = last === undefined ? 0 : last - scrollY;
     if (peak >= .35 && up > 10 && up / Math.max(1, now - lastTime) > .7) intent = true;
     if (up < -4 || progress < .08) intent = false;
     last = scrollY; lastTime = now;
@@ -169,7 +170,7 @@
   addEventListener('resize', schedule);
   document.addEventListener('daymark:cut', schedule);
   if (slide) setTimeout(() => { elapsed = true; schedule(); }, 25000);
-  schedule();
+  requestAnimationFrame(schedule);
 })();
 (() => {
   const panels = document.querySelectorAll('.mast details');
@@ -288,7 +289,7 @@
       groups.forEach((els, id) => els.forEach(a => id === activeId ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     };
     if (targets.length) {
-      let ticking = false;
+      let ticking = false, active;
       const syncSpy = () => {
         ticking = false;
         const threshold = 150;
@@ -296,14 +297,18 @@
         for (const [id, el] of targets) {
           if (el.getBoundingClientRect().top <= threshold) current = id;
         }
-        setActive(current);
+        if (current !== active) {
+          active = current;
+          setActive(current);
+        }
       };
       addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(syncSpy); } }, { passive: true });
       if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver(syncSpy, { rootMargin: '-48px 0px -55% 0px', threshold: 0 });
         targets.forEach(([, el]) => io.observe(el));
+      } else {
+        requestAnimationFrame(syncSpy);
       }
-      syncSpy();
     }
   }
 

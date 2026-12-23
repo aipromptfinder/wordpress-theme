@@ -8,7 +8,7 @@ add_action( 'add_meta_boxes_post', function () {
 add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	if ( in_array( $hook, [ 'post.php', 'post-new.php' ], true ) && 'post' === get_current_screen()->post_type ) {
 		wp_enqueue_media();
-		wp_enqueue_script( 'daymark-guide-builder', get_theme_file_uri( 'assets/js/guide-editor.js' ), [ 'media-editor' ], '1.2.0', true );
+		wp_enqueue_script( 'daymark-guide-builder', content_asset( 'assets/js/guide-editor.js' ), [ 'media-editor' ], '1.2.0', true );
 	}
 } );
 function guide_builder() {

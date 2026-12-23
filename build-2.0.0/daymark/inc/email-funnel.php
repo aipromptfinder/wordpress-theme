@@ -10,7 +10,7 @@ function gift( $cat ) {
 	return [];
 }
 function signup( $id, $slide = false ) {
-	$g = gift( category( $id ) );
+	$g = gift( $id ? category( $id ) : 0 );
 	if ( ! $g ) { return; }
 	?>
 	<form method="post" class="daymark-signup daymark-box"<?php echo form_attrs( 'email', $id ); ?>>
@@ -24,31 +24,13 @@ function signup( $id, $slide = false ) {
 	<div role="status"></div></form>
 	<?php
 }
-function sync( $row ) {
-	global $wpdb;
-	$token = mail_token();
-	if ( ! $token || ! on( 'email' ) || $row->synced ) { return; }
-	$claimed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET attempted=%d WHERE id=%d AND attempted<%d AND synced=0', table( 'subscribers' ), time(), $row->id, time() - 300 ) );
-	if ( ! $claimed ) { return; }
-	$payload = [ 'email'=>$row->email ];
-	if ( $row->group_id ) { $payload['groups'] = [ (string) $row->group_id ]; }
-	$response = wp_remote_post( 'https://connect.mailerlite.com/api/subscribers', [
-		'headers'=>[ 'Authorization'=>'Bearer ' . $token,'Content-Type'=>'application/json','Accept'=>'application/json' ],
-		'timeout'=>4,'redirection'=>0,'body'=>wp_json_encode( $payload ),
-	] );
-	if ( in_array( wp_remote_retrieve_response_code( $response ), [ 200,201 ], true ) ) {
-		$wpdb->update( table( 'subscribers' ), [ 'synced'=>1 ], [ 'id'=>$row->id ] );
-	}
-}
-add_action( 'daymark_retry', function () {
-	global $wpdb;
-	if ( on( 'email' ) && mail_token() ) {
-		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE synced=0 AND attempted<%d ORDER BY attempted,id LIMIT 10', table( 'subscribers' ), time() - 300 ) ) as $row ) { sync( $row ); }
-	}
+add_action( 'switch_theme', function () {
+	wp_clear_scheduled_hook( 'daymark_email_batch' );
 } );
+
 endpoint( 'email', function ( $r ) {
 	global $wpdb;
-	$cat = category( absint( $r['post'] ) );
+	$cat = $r['post'] ? category( absint( $r['post'] ) ) : 0;
 	$g = gift( $cat );
 	$email = is_string( $r['email'] ) ? sanitize_email( $r['email'] ) : '';
 	if ( ! $g || ! is_string( $r['email'] ) || $email !== trim( $r['email'] ) || ! is_email( $email ) || strlen( $email ) > 191 || ! in_array( $r['website'], [ null, '' ], true ) ) {
@@ -60,13 +42,13 @@ endpoint( 'email', function ( $r ) {
 	$db = table( 'subscribers' );
 	$ok = $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (email,category,group_id,created,source_post,notice_version) VALUES (%s,%d,%s,%s,%d,%s) ON DUPLICATE KEY UPDATE email=VALUES(email)', $db, $email, $cat, $g['group'], current_time( 'mysql', true ), absint( $r['post'] ), 'newsletter-v1' ) );
 	if ( false === $ok ) { return new \WP_Error( 'database', 'Storage unavailable', [ 'status'=>503 ] ); }
-	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE email=%s AND category=%d', $db, $email, $cat ) );
-	if ( $row ) { sync( $row ); }
-	return [ 'redirect'=>add_query_arg( 'daymark_gift', $cat, $g['thanks'] ) ];
+	queue_email_batch();
+	return [ 'redirect'=>gift_redirect( $cat, $g ) ];
 } );
 add_action( 'admin_post_daymark_csv', function () {
 	global $wpdb;
 	guard( 'daymark_csv' );
+	audit( 'Subscriber CSV export requested' );
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename=theme-subscribers.csv' );

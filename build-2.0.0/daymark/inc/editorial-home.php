@@ -205,19 +205,20 @@ function home_lead_card( $post ) {
 	$url = get_permalink( $post );
 	$excerpt = wp_trim_words( get_the_excerpt( $post ), 22 );
 	$labels = home_labels();
+	$eyebrow = trim( (string) layout( 'featured_label' ) ) ?: 'Editor’s pick';
 	?>
 	<article class="dm-tile dmh-lead" data-story="<?php echo absint( $post->ID ); ?>" data-story-url="<?php echo esc_url( $url ); ?>" data-story-title="<?php echo esc_attr( $title ); ?>">
 		<a class="dm-story" href="<?php echo esc_url( $url ); ?>">
 			<div class="dmh-copy">
-				<span class="dmh-label">Editor’s pick</span>
+				<span class="dmh-label"><?php echo esc_html( $eyebrow ); ?></span>
 				<h1><?php echo esc_html( $title ); ?></h1>
 				<?php if ( $excerpt ) { ?><p><?php echo esc_html( $excerpt ); ?></p><?php } ?>
 				<span class="dmh-action"><?php echo esc_html( $labels[0] ); ?> <span aria-hidden="true">→</span></span>
 			</div>
 			<span class="dmh-frame"><?php
 			if ( $id ) {
-				echo wp_get_attachment_image( $id, 'full', false, [
-					'alt'=>'', 'loading'=>'eager', 'fetchpriority'=>'high', 'decoding'=>'async',
+				echo wp_get_attachment_image( $id, 'large', false, [
+					'alt'=>'', 'loading'=>'eager', 'fetchpriority'=>'high', 'decoding'=>'sync',
 					'sizes'=>'(max-width: 760px) 100vw, (max-width: 1260px) 52vw, 640px',
 				] );
 			} else { echo '<span class="dmh-fallback" aria-hidden="true">' . esc_html( get_bloginfo( 'name' ) ) . '</span>'; }
@@ -369,7 +370,8 @@ function editorial_feed( $query ) {
 	}
 
 	echo '<div class="dmh">';
-	if ( 1 === $page ) {
+	$featured = 1 === $page && 'mosaic' === layout( 'lead_style' );
+	if ( $featured ) {
 		$lead = $all[0];
 		$picks = array_slice( $all, 1, 2 );
 		echo '<section class="dmh-mosaic" aria-label="Featured stories">';
@@ -381,13 +383,17 @@ function editorial_feed( $query ) {
 		}
 		echo '</section>';
 
-		render_navigator( $all );
 	}
+	if ( 1 === $page && layout( 'show_nav_box' ) ) { render_navigator( $all ); }
 
-	$grid_posts = $all;
+	$latest_cap = layout( 'latest_count' );
+	$grid_posts = ( 'all' !== $latest_cap && ctype_digit( (string) $latest_cap ) ) ? array_slice( $all, 0, (int) $latest_cap ) : $all;
+	$custom_latest = trim( (string) layout( 'latest_title' ) );
+	$grid_heading = '' !== $custom_latest ? $custom_latest : ( 1 === $page ? $labels[2] : 'Latest guides' );
 	echo '<section class="dmh-index" aria-labelledby="dmh-heading">';
-	echo '<div class="dmh-bar"><h2 id="dmh-heading">' . esc_html( 1 === $page ? $labels[2] : 'Latest guides' ) . ' <span class="dmh-count" data-dmh-count>(' . count( $grid_posts ) . ')</span></h2>';
-	if ( count( $cats ) > 1 ) {
+	$heading = $featured ? 'h2' : 'h1';
+	echo '<div class="dmh-bar"><' . $heading . ' id="dmh-heading">' . esc_html( $grid_heading ) . ' <span class="dmh-count" data-dmh-count>(' . count( $grid_posts ) . ')</span></' . $heading . '>';
+	if ( layout( 'filters' ) && count( $cats ) > 1 ) {
 		echo '<div class="dmh-filters" role="group" aria-label="Filter by category">';
 		echo '<button type="button" data-cat="all" class="active" aria-pressed="true">All</button>';
 		foreach ( $cats as $slug => $name ) {
@@ -400,7 +406,7 @@ function editorial_feed( $query ) {
 	foreach ( $grid_posts as $item ) { home_grid_tile( $item ); }
 	echo '</div></section>';
 
-	if ( 1 === $page ) {
+	if ( 1 === $page && layout( 'proof' ) ) {
 		$proof = home_proof_copy();
 		?>
 		<section class="home-proof" aria-labelledby="dm-proof-title">
@@ -423,10 +429,8 @@ function editorial_feed( $query ) {
 			</div>
 		</section>
 		<?php
-		if ( on( 'email' ) ) {
-			signup( 0 );
-		}
 	}
+	if ( 1 === $page && layout( 'home_signup' ) && on( 'email' ) ) { signup( 0 ); }
 
 	echo '<nav class="pages" aria-label="Pages">' . wp_kses_post( paginate_links( [ 'current'=>$page, 'total'=>$query->max_num_pages ] ) ) . '</nav>';
 	echo '</div>';

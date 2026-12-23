@@ -4,14 +4,15 @@ namespace Daymark;
 defined( 'ABSPATH' ) || exit;
 if ( ! on( 'offer' ) ) { get_template_part( 'page' ); return; }
 the_post();
-$gift = gift( absint( $_GET['daymark_gift'] ?? 0 ) );
+$gift = authorized_gift( $_GET );
 ?><!doctype html>
 <html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo( 'charset' ); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><?php wp_head(); ?></head>
 <body <?php body_class(); ?>><?php wp_body_open(); ?>
 <main class="daymark-thanks">
 <a class="wordmark" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
 <?php if ( ! post_password_required() ) { ?>
-<header class="confirmation"><div><small>Subscription confirmed</small><h1><?php the_title(); ?></h1></div>
+<header class="confirmation"><div><?php if ( $gift ) { ?><small>Signup received</small><?php } ?><h1><?php the_title(); ?></h1></div>
+<?php if ( ! $gift && isset( $_GET['daymark_gift'] ) ) { ?><p>This download link is invalid or expired. Use the signup form again for a fresh link.</p><?php } ?>
 <?php if ( $gift ) { ?><a class="daymark-button" href="<?php echo esc_url( $gift['url'] ); ?>" download>Download <?php echo esc_html( $gift['title'] ); ?> ↓</a><?php } ?></header>
 <?php if ( opt( 'product' ) && safe_destination( opt( 'checkout' ) ) ) { ?>
 <section class="daymark-box" id="daymark-offer" data-duration="<?php echo max( 1, absint( opt( 'minutes', 15 ) ) ); ?>" data-key="<?php echo esc_attr( md5( opt( 'product' ) . opt( 'checkout' ) ) ); ?>">

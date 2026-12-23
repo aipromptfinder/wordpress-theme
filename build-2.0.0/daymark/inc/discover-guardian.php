@@ -1,15 +1,12 @@
 <?php
 namespace Daymark;
 defined( 'ABSPATH' ) || exit;
-function seo() {
-	return apply_filters( 'daymark_external_schema', defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' ) || defined( 'SLIM_SEO_VER' ) );
-}
 function large_preview() {
 	$robots = apply_filters( 'wp_robots', [] );
 	return 'large' === ( $robots['max-image-preview'] ?? '' ) && empty( $robots['noindex'] ) && empty( $robots['noimageindex'] );
 }
 add_filter( 'wp_robots', function ( $robots ) {
-	if ( on( 'robots' ) && ( is_singular( 'post' ) || is_admin() ) && get_option( 'blog_public' ) && empty( $robots['noindex'] ) && empty( $robots['noimageindex'] ) ) {
+	if ( on( 'robots' ) && ! seo() && ( is_singular( 'post' ) || is_admin() ) && get_option( 'blog_public' ) && empty( $robots['noindex'] ) && empty( $robots['noimageindex'] ) ) {
 		$robots['max-image-preview'] ??= 'large';
 	}
 	return $robots;

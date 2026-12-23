@@ -5,9 +5,9 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'init', function () {
 	wp_register_script(
 		'daymark-studios-editor',
-		get_theme_file_uri( 'assets/js/studios-editor.js' ),
+		content_asset( 'assets/js/studios-editor.js' ),
 		[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-core-data' ],
-		'2.0.0',
+		'2.3.0',
 		true
 	);
 
@@ -447,23 +447,23 @@ add_action( 'wp_enqueue_scripts', function () {
 	$has_recipe = has_block( 'daymark/recipe', $id );
 
 	if ( $has_room || $has_prompt || $has_paint || $has_note || $has_recipe ) {
-		wp_enqueue_style( 'daymark-studios', get_theme_file_uri( 'assets/css/studios.css' ), [ 'daymark' ], '2.0.0' );
-		wp_enqueue_script( 'daymark-studios-core', get_theme_file_uri( 'assets/js/studios-core.js' ), [], '2.0.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
+		wp_enqueue_style( 'daymark-studios', content_asset( 'assets/css/studios.css' ), [ 'daymark' ], '2.3.0' );
+		wp_enqueue_script( 'daymark-studios-core', content_asset( 'assets/js/studios-core.js' ), [], '2.3.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
 	}
 	if ( $has_recipe ) {
-		wp_enqueue_script( 'daymark-recipe-studio', get_theme_file_uri( 'assets/js/recipe-studio.js' ), [ 'daymark-studios-core' ], '2.0.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
+		wp_enqueue_script( 'daymark-recipe-studio', content_asset( 'assets/js/recipe-studio.js' ), [ 'daymark-studios-core' ], '2.3.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
 	}
 	if ( $has_room ) {
-		wp_enqueue_style( 'daymark-room-studio', get_theme_file_uri( 'assets/css/room-studio.css' ), [ 'daymark-studios' ], '2.0.0' );
-		wp_enqueue_script( 'daymark-room-studio', get_theme_file_uri( 'assets/js/room-studio.js' ), [ 'daymark-studios-core' ], '2.0.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
+		wp_enqueue_style( 'daymark-room-studio', content_asset( 'assets/css/room-studio.css' ), [ 'daymark-studios' ], '2.3.0' );
+		wp_enqueue_script( 'daymark-room-studio', content_asset( 'assets/js/room-studio.js' ), [ 'daymark-studios-core' ], '2.3.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
 	}
 	if ( $has_prompt ) {
-		wp_enqueue_style( 'daymark-prompt-studio', get_theme_file_uri( 'assets/css/prompt-studio.css' ), [ 'daymark-studios' ], '2.0.0' );
-		wp_enqueue_script( 'daymark-prompt-studio', get_theme_file_uri( 'assets/js/prompt-studio.js' ), [ 'daymark-studios-core' ], '2.0.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
+		wp_enqueue_style( 'daymark-prompt-studio', content_asset( 'assets/css/prompt-studio.css' ), [ 'daymark-studios' ], '2.3.0' );
+		wp_enqueue_script( 'daymark-prompt-studio', content_asset( 'assets/js/prompt-studio.js' ), [ 'daymark-studios-core' ], '2.3.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
 	}
 	if ( $has_paint ) {
-		wp_enqueue_style( 'daymark-paint-studio', get_theme_file_uri( 'assets/css/paint-studio.css' ), [ 'daymark-studios' ], '2.0.0' );
-		wp_enqueue_script( 'daymark-paint-studio', get_theme_file_uri( 'assets/js/paint-studio.js' ), [ 'daymark-studios-core' ], '2.0.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
+		wp_enqueue_style( 'daymark-paint-studio', content_asset( 'assets/css/paint-studio.css' ), [ 'daymark-studios' ], '2.3.0' );
+		wp_enqueue_script( 'daymark-paint-studio', content_asset( 'assets/js/paint-studio.js' ), [ 'daymark-studios-core' ], '2.3.0', [ 'strategy' => 'defer', 'in_footer' => true ] );
 	}
 }, 1006 );
 

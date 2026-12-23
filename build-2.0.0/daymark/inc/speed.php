@@ -37,17 +37,33 @@ add_action( 'wp_enqueue_scripts', function () {
 	$js_ver = (string) ( @filemtime( ROOT . 'assets/js/main.min.js' ) ?: '2.0.0' );
 	wp_enqueue_script( 'daymark', get_theme_file_uri( 'assets/js/main.min.js' ), [], $js_ver, [ 'strategy'=>'defer','in_footer'=>true ] );
 	if ( story() && on( 'pin_studio' ) ) {
+		$pc_ver = (string) ( @filemtime( ROOT . 'assets/css/pin-studio.css' ) ?: '2.4.0' );
+		$pj_ver = (string) ( @filemtime( ROOT . 'assets/js/pin-studio.js' ) ?: '2.4.0' );
 		wp_add_inline_script( 'daymark', 'window.daymarkPinAssets=' . wp_json_encode( [
-			'css' => get_theme_file_uri( 'assets/css/pin-studio.css' ),
-			'js'  => get_theme_file_uri( 'assets/js/pin-studio.js' ),
+			'css' => add_query_arg( 'ver', $pc_ver, get_theme_file_uri( 'assets/css/pin-studio.css' ) ),
+			'js'  => add_query_arg( 'ver', $pj_ver, get_theme_file_uri( 'assets/js/pin-studio.js' ) ),
 		] ) . ';', 'before' );
 	}
 }, 999 );
+add_action( 'wp_head', function () {
+	if ( ! story() || is_admin() || is_feed() || is_embed() ) { return; }
+	$thumb_id = (int) get_post_thumbnail_id( get_queried_object_id() );
+	if ( ! $thumb_id ) { return; }
+	$src = wp_get_attachment_image_url( $thumb_id, 'large' );
+	if ( ! $src ) { return; }
+	$srcset = wp_get_attachment_image_srcset( $thumb_id, 'large' );
+	echo '<link rel="preload" as="image" href="' . esc_url( $src ) . '"';
+	if ( $srcset ) {
+		echo ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="(max-width: 760px) 100vw, 760px"';
+	}
+	echo ' fetchpriority="high">' . "\n";
+}, 1 );
 add_filter( 'wp_content_img_tag', function ( $html, $context, $id ) {
 	if ( ! guest_speed() ) { return $html; }
 	$img = new \WP_HTML_Tag_Processor( $html );
 	if ( ! $img->next_tag( 'IMG' ) ) { return $html; }
 	$img->set_attribute( 'loading', 'lazy' );
+	$img->set_attribute( 'decoding', 'async' );
 	$img->remove_attribute( 'fetchpriority' );
 	if ( $id && ( ! $img->get_attribute( 'width' ) || ! $img->get_attribute( 'height' ) ) ) {
 		$size = wp_get_attachment_image_src( $id, 'full' );
@@ -60,7 +76,7 @@ add_filter( 'wp_content_img_tag', function ( $html, $context, $id ) {
 }, 20, 3 );
 function hero() {
 	if ( ! post_password_required() ) {
-		the_post_thumbnail( 'full', [ 'class'=>'hero','loading'=>'eager','fetchpriority'=>'high','sizes'=>'(max-width: 760px) 100vw, 760px' ] );
+		the_post_thumbnail( 'large', [ 'class'=>'hero','loading'=>'eager','decoding'=>'sync','fetchpriority'=>'high','sizes'=>'(max-width: 760px) 100vw, 760px' ] );
 	}
 }
 function navigation() {

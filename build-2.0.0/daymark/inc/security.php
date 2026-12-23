@@ -2,21 +2,6 @@
 namespace Daymark;
 defined( 'ABSPATH' ) || exit;
 
-function token_source() {
-	if ( defined( 'DAYMARK_MAILERLITE_TOKEN' ) ) { return 'wp-config.php'; }
-	if ( false !== getenv( 'DAYMARK_MAILERLITE_TOKEN' ) ) { return 'environment'; }
-	return opt( 'token' ) ? 'WordPress database' : 'missing';
-}
-
-function mail_token() {
-	$value = match ( token_source() ) {
-		'wp-config.php' => DAYMARK_MAILERLITE_TOKEN,
-		'environment'   => getenv( 'DAYMARK_MAILERLITE_TOKEN' ),
-		default         => opt( 'token', '' ),
-	};
-	return is_string( $value ) && preg_match( '/\A[!-~]{1,4096}\z/', $value ) ? $value : '';
-}
-
 function ads_paused() {
 	return ( defined( 'DAYMARK_DISABLE_ADS' ) && DAYMARK_DISABLE_ADS ) || get_option( 'daymark_ads_paused', false );
 }
@@ -48,9 +33,13 @@ function consume_budget( $scope, $cap ) {
 
 function request_allowed( $r, $name ) {
 	$post = $r['post'];
+	$homepage = 'email' === $name && on( 'homepage' ) && in_array( $post, [ '0', 0 ], true );
 	if ( ! on( $name ) || strlen( $r->get_body() ) > 8192 || ! $r->is_json_content_type()
-		|| ( ! is_string( $post ) && ! is_int( $post ) ) || ! preg_match( '/^[1-9][0-9]{0,17}$/D', (string) $post )
-		|| ! is_string( $r['token'] ) || strlen( $r['token'] ) > 32 || ! public_post( (int) $post ) ) {
+		|| ! is_string( $r['token'] ) || strlen( $r['token'] ) > 32 ) {
+		return false;
+	}
+	if ( ! $homepage && ( ( ! is_string( $post ) && ! is_int( $post ) )
+		|| ! preg_match( '/^[1-9][0-9]{0,17}$/D', (string) $post ) || ! public_post( (int) $post ) ) ) {
 		return false;
 	}
 	if ( ! wp_verify_nonce( $r['token'], "daymark_$name$post" ) ) {
@@ -66,10 +55,31 @@ function request_allowed( $r, $name ) {
 	return true;
 }
 
+// Callers supply fixed event labels and IDs only, never form values.
 function audit( $event ) {
 	$history = (array) get_option( 'daymark_security_events', [] );
-	array_unshift( $history, [ 'time'=>time(), 'event'=>$event ] );
+	array_unshift( $history, [
+		'time'    => time(),
+		'user_id' => get_current_user_id(),
+		'event'   => wp_html_excerpt( sanitize_text_field( $event ), 200 ),
+	] );
 	update_option( 'daymark_security_events', array_slice( $history, 0, 50 ), false );
+}
+
+// Reaching the final callback confirms execution, not delivery to MailerLite.
+add_action( 'daymark_retry', function () {
+	update_option( 'daymark_last_maintenance', time(), false );
+}, PHP_INT_MAX );
+
+function maintenance_status() {
+	$next = wp_next_scheduled( 'daymark_retry' );
+	$last = (int) get_option( 'daymark_last_maintenance', 0 );
+	$detail = $last ? 'Last run ' . wp_date( 'Y-m-d H:i T', $last ) : 'No run recorded yet';
+	if ( ! $next ) { return [ false, 'Missing schedule. ' . $detail ]; }
+	if ( $next < time() - 15 * MINUTE_IN_SECONDS || ( $last && $last < time() - 2 * HOUR_IN_SECONDS ) ) {
+		return [ false, 'Overdue. Check WP-Cron. ' . $detail ];
+	}
+	return [ $last ? true : null, $detail . ' · Next run ' . wp_date( 'Y-m-d H:i T', $next ) ];
 }
 
 add_action( 'admin_post_daymark_pause_ads', function () {
@@ -99,17 +109,32 @@ function security_panel() {
 	$schema_ok = '1.5.0' === get_option( 'daymark_storage_version' );
 	$ml_src = token_source();
 	$ml_ok = (bool) mail_token();
-	$cron_ok = (bool) wp_next_scheduled( 'daymark_retry' );
+	$editor_off = ! wp_is_file_mod_allowed( 'capability_edit_themes' ) || ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT );
 	$debug_bad = WP_DEBUG && WP_DEBUG_DISPLAY;
 	$https_pub = 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME );
 	$paused = ads_paused();
+	$updates = get_site_transient( 'update_core' );
+	$available = false;
+	foreach ( $updates->updates ?? [] as $update ) {
+		if ( 'upgrade' === ( $update->response ?? '' ) ) { $available = true; break; }
+	}
+	$fresh = ! empty( $updates->last_checked ) && $updates->last_checked > time() - DAY_IN_SECONDS;
+	$cron_off = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
+	$orphan_note = function_exists( __NAMESPACE__ . '\\orphan_posts_count' ) ? orphan_posts_count() : null;
 	$checks = [
+		'WordPress ' . get_bloginfo( 'version' ) => [ $available ? false : null, $available ? 'Update available. Test on staging.' : ( $fresh ? 'No upgrade reported by the last check.' : 'Update status unknown. Check Dashboard → Updates.' ) ],
+		'Background scheduler' => [ null, $cron_off ? 'Page-triggered cron disabled. Verify the server job runs wp-cron.php.' : 'Page-triggered cron enabled. Check the last maintenance run below.' ],
+		'Internal links (orphan posts)' => [ null === $orphan_note ? null : ( 0 === $orphan_note ), null === $orphan_note ? 'Unavailable' : ( 0 === $orphan_note ? 'All published posts receive internal links' : sprintf( '%d post(s) have no incoming internal links', $orphan_note ) ) ],
 		'Admin connection' => [ is_ssl(), is_ssl() ? 'HTTPS detected' : 'Check HTTPS and proxy configuration' ],
 		'Public site address' => [ $https_pub, $https_pub ? 'HTTPS configured' : 'Configure HTTPS before launch' ],
 		'Debug output' => [ ! $debug_bad, $debug_bad ? 'Disable debug display before launch' : 'WordPress debug display inactive' ],
 		'Data tables' => [ $schema_ok, $schema_ok ? 'Schema installed' : 'Migration incomplete. Check database permissions.' ],
 		'MailerLite' => [ $ml_ok, $ml_src . ( $ml_ok ? ' · Credential present, delivery unverified' : ' · No usable token. Local backup only.' ) ],
-		'Hourly maintenance' => [ $cron_ok, $cron_ok ? 'Scheduled. Execution unverified.' : 'Check WP-Cron' ],
+		'Database credential' => opt( 'token' )
+			? [ false, server_managed_token() ? 'Remove the unused database token in Email settings.' : 'Move the token to DAYMARK_MAILERLITE_TOKEN on the server.' ]
+			: [ true, 'No database token stored' ],
+		'Dashboard file editing' => [ $editor_off, $editor_off ? 'Disabled' : 'Set DISALLOW_FILE_EDIT to true before launch.' ],
+		'Hourly maintenance' => maintenance_status(),
 		'Theme ads' => [ ! $paused, $paused ? 'Emergency pause active' : ( on( 'ads' ) ? 'Enabled' : 'Module off' ) ],
 		'Hosting firewall, MFA, backups and site isolation' => [ null, 'Unverified. Check with your host.' ],
 	];
@@ -142,16 +167,34 @@ function security_panel() {
 	echo '<div class="dm-card-actions"><button type="submit" class="button button-primary">Save retention</button></div></form></section>';
 	echo '</div>';
 
-	echo '<section class="dm-card"><h2>Recent Settings Activity</h2><p class="dm-muted">Last 50 changes, without identities, credentials or script contents.</p>';
-	$events = (array) get_option( 'daymark_security_events', [] );
-	if ( ! $events ) {
-		echo '<p class="dm-muted">No settings changes logged yet.</p>';
-	} else {
-		echo '<ul class="dm-audit-list">';
-		foreach ( $events as $row ) {
-			echo '<li><time>' . esc_html( wp_date( 'Y-m-d H:i:s T', $row['time'] ) ) . '</time><span>' . esc_html( $row['event'] ) . '</span></li>';
-		}
-		echo '</ul>';
-	}
-	echo '</section>';
+	echo '<section class="dm-card"><h2>Production Recovery &amp; Settings Backup</h2><p class="dm-muted">Download a portable JSON snapshot of your active design tokens, layout mods, and enabled module flags. MailerLite tokens, subscriber emails, and raw ad scripts are strictly excluded.</p><div class="dm-card-actions">';
+	action_button( 'daymark_backup_bundle', 'Download safe settings backup', 'secondary' );
+	echo '</div></section>';
+
+	render_audit_card( 50 );
 }
+
+add_action( 'admin_post_daymark_backup_bundle', function () {
+	guard( 'daymark_backup_bundle' );
+	nocache_headers();
+	$mods = (array) get_theme_mods();
+	$safe_mods = [];
+	foreach ( $mods as $k => $v ) {
+		if ( is_string( $k ) && str_starts_with( $k, 'dm_' ) && ( is_scalar( $v ) || null === $v ) ) {
+			$safe_mods[ $k ] = $v;
+		}
+	}
+	$payload = [
+		'schema'       => 'daymark-safe-backup-1',
+		'themeVersion' => function_exists( __NAMESPACE__ . '\\theme_version' ) ? theme_version() : '2.4.0',
+		'exportedAt'   => gmdate( 'c' ),
+		'enabled'      => array_values( (array) opt( 'enabled', defaults() ) ),
+		'design'       => function_exists( __NAMESPACE__ . '\\settings' ) ? settings() : [],
+		'layoutMods'   => $safe_mods,
+	];
+	audit( 'Safe settings backup downloaded' );
+	header( 'Content-Type: application/json' );
+	header( 'Content-Disposition: attachment; filename="daymark-safe-backup.json"' );
+	echo wp_json_encode( $payload, JSON_PRETTY_PRINT );
+	exit;
+} );

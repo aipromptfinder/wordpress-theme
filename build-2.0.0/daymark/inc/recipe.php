@@ -3,10 +3,10 @@ namespace Daymark;
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', function () {
-	wp_register_script( 'daymark-recipe-editor', get_theme_file_uri( 'assets/js/recipe-editor.js' ),
-		[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-data', 'wp-components', 'wp-core-data', 'wp-editor' ], '1.6.0', true );
+	wp_register_script( 'daymark-recipe-editor', content_asset( 'assets/js/recipe-editor.js' ),
+		[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-data', 'wp-components', 'wp-core-data', 'wp-editor' ], '2.3.0', true );
 	foreach ( [
-		'recipe' => [ 'summary', 'prep', 'cook', 'servings', 'cuisine', 'course' ],
+		'recipe' => [ 'summary', 'prep', 'cook', 'servings', 'cuisine', 'course', 'equipment', 'swaps', 'storage', 'nutrition' ],
 		'ingredients' => [ 'lines' ],
 		'step' => [ 'label', 'instruction', 'image' ],
 	] as $name => $keys ) {
@@ -32,6 +32,9 @@ function recipe_fields( $block ) {
 	$r = [ 'ingredients' => [], 'steps' => [] ];
 	foreach ( [ 'summary', 'course', 'cuisine', 'servings' ] as $key ) {
 		$r[ $key ] = $text( $a[ $key ] ?? '' );
+	}
+	foreach ( [ 'equipment', 'swaps', 'storage', 'nutrition' ] as $key ) {
+		$r[ $key ] = is_string( $a[ $key ] ?? null ) ? sanitize_textarea_field( $a[ $key ] ) : '';
 	}
 	foreach ( [ 'prep', 'cook' ] as $key ) {
 		$value = $text( $a[ $key ] ?? '' );
@@ -97,7 +100,7 @@ function recipe_schema( $data, $id ) {
 
 add_action( 'wp_enqueue_scripts', function () {
 	if ( story() && has_block( 'daymark/recipe', get_queried_object_id() ) ) {
-		wp_enqueue_style( 'daymark-recipe', get_theme_file_uri( 'assets/css/recipe.css' ), [ 'daymark' ], '2.0.0' );
+		wp_enqueue_style( 'daymark-recipe', content_asset( 'assets/css/recipe.css' ), [ 'daymark' ], '2.3.0' );
 	}
 }, 1005 );
 
@@ -158,6 +161,10 @@ function render_recipe( $attributes, $content, $block ) {
 		<div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo esc_html( $r[ $key ] . ( 'servings' === $key ? '' : ' min' ) ); ?></dd></div>
 	<?php } ?>
 	</dl>
+	<?php if ( $r['equipment'] ) { ?>
+	<h2>Equipment</h2>
+	<p data-recipe-note="Equipment"><?php echo nl2br( esc_html( $r['equipment'] ) ); ?></p>
+	<?php } ?>
 	<?php if ( $r['ingredients'] ) { ?>
 	<h2 id="recipe-ingredients">Ingredients</h2>
 	<ul data-recipe-ingredients><?php foreach ( $r['ingredients'] as $i => $line ) { ?>
@@ -174,6 +181,12 @@ function render_recipe( $attributes, $content, $block ) {
 			<p><?php echo esc_html( $step['text'] ); ?></p>
 			<div class="dm-step-actions" data-step-actions="<?php echo absint( $i ); ?>"></div>
 		</section>
+	<?php } ?>
+	<?php foreach ( [ 'swaps'=>'Ingredient substitutions', 'storage'=>'Storage and reheating', 'nutrition'=>'Nutrition per serving' ] as $key=>$label ) {
+		if ( '' === $r[ $key ] ) { continue; }
+		?>
+		<h2><?php echo esc_html( $label ); ?></h2>
+		<p data-recipe-note="<?php echo esc_attr( $label ); ?>"><?php echo nl2br( esc_html( $r[ $key ] ) ); ?></p>
 	<?php } ?>
 	</div></section>
 	<?php

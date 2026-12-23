@@ -35,12 +35,13 @@ while ( have_posts() ) {
 	$primary_target = $studio['target'] ?? '#entry-body';
 	$facts = $studio['facts'] ?? [ [ 'Read time', $mins . ' minutes' ], [ 'Updated', get_the_modified_date() ] ];
 	$badge_label = $studio['badge'] ?? ( $mins . ' min read' );
-	$next_pick = ( on( 'inline' ) || on( 'grid' ) ) ? related( 1 ) : [];
+	$next_pick = layout( 'next_story' ) && ( on( 'inline' ) || on( 'grid' ) ) ? related( 1 ) : [];
 	$next_post = $next_pick[0] ?? null;
 	$review = get_post_meta( $post_id, '_daymark_review', true );
 	?>
 	<article <?php post_class( 'dm-reading dm-article-v2' ); ?>>
 		<?php do_action( 'daymark_entry_top' ); ?>
+		<?php if ( layout( 'crumbs' ) ) { ?>
 		<nav class="dm-breadcrumbs" aria-label="Breadcrumb">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a>
 			<?php if ( $cat_id ) { ?>
@@ -50,6 +51,7 @@ while ( have_posts() ) {
 			<span aria-hidden="true">›</span>
 			<span aria-current="page"><?php the_title(); ?></span>
 		</nav>
+		<?php } ?>
 
 		<header class="story-hero<?php echo $thumb_id ? '' : ' story-hero--no-photo'; ?>">
 			<?php if ( $thumb_id ) { ?>
@@ -129,6 +131,7 @@ while ( have_posts() ) {
 				<?php } ?>
 				<div class="mobile-guide"><?php echo $GLOBALS['daymark_toc'] ?? ''; ?></div>
 				<div class="entry-content"><?php echo $body; wp_link_pages(); ?></div>
+				<?php if ( function_exists( __NAMESPACE__ . '\\pinterest_creatives_markup' ) ) { echo pinterest_creatives_markup( $post_id ); } ?>
 				<?php
 				if ( $next_post ) {
 					$np_cat = category( $next_post->ID );
