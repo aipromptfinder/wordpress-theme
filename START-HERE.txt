@@ -1,0 +1,14 @@
+﻿DAYMARK | Design and WordPress files
+
+Browse the numbered PNGs directly in the two Drive folders.
+
+To compare the 50 Pinterest concepts offline, download both Daymark-Visual-50 ZIPs. Extract both into the same parent directory. The resulting Daymark-Visual-50 folder should contain index.html and 01.png through 50.png. Open index.html in a browser. Save two images and choose Compare two.
+
+The earlier daymark-concepts.zip contains its own gallery of 25 designs, with separate numbering. Living-Magazine.png is the first standalone study.
+
+WordPress packages contain complete source and their own setup guides.
+- daymark.zip is the standalone theme.
+- Pinblog-1.1.0.zip is the earlier Pinterest theme.
+- fb-discover-growth-engine.zip is the companion plugin for Astra. Do not enable it alongside Daymark, which already includes similar features.
+
+The new gallery images are proposals for review. They are not implemented in the theme packages.

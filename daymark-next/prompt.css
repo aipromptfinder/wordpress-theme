@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Prompt Studio — before/after wipe stage, crop reticle, models & variants
+   ========================================================================== */
+
+@layer studio {
+  #tool.ps {
+    --ps-line: color-mix(in srgb, var(--ink) 18%, transparent);
+    background: var(--soft);
+    color: var(--ink);
+    border: 1px solid var(--ps-line);
+    border-radius: 22px;
+    padding: clamp(17px, 3.6vw, 36px);
+    font-size: 15px;
+  }
+  .ps .ps-row, .ps fieldset div, .ps fieldset button, .ps button span {
+    display: flex; align-items: center;
+  }
+  .ps .ps-row { justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ps .ps-row strong {
+    color: var(--accent); font: 700 11px/1.2 var(--ui);
+    text-transform: uppercase; letter-spacing: .14em;
+  }
+  .ps-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+  }
+  #tool.ps h2 {
+    margin: 4px 0 0;
+    font-family: var(--display); font-weight: var(--display-weight, 400);
+    font-size: clamp(26px, 3.6vw, 34px); line-height: 1.08; letter-spacing: -.03em;
+  }
+  .ps-head-right { display: flex; align-items: center; gap: 10px; flex: none; }
+  .ps-ring-wrap {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 5px;
+    border: 1px solid var(--ps-line); border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 84%, transparent);
+    font: 700 12px/1 var(--ui); font-variant-numeric: tabular-nums;
+  }
+  .ps [data-ps-reset] {
+    background: none; border: 0; padding: 8px 0;
+    color: var(--muted); text-decoration: underline; text-underline-offset: 4px;
+    font-size: 13px;
+  }
+  .ps [data-ps-reset]:hover { color: var(--accent); }
+
+  /* Live before/after wipe stage & crop reticle */
+  .ps-stage { margin-bottom: 20px; }
+  .ps-stage-frame {
+    position: relative; width: 100%; max-width: 440px; aspect-ratio: 1;
+    margin: 0 auto; overflow: hidden;
+    border-radius: 16px; border: 1px solid var(--ps-line);
+    background: var(--paper);
+  }
+  .ps-stage-before, .ps-stage-after img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .ps-stage-after {
+    position: absolute; inset: 0;
+    clip-path: inset(0 0 0 var(--split, 60%));
+  }
+  .ps-stage-after.has-wash::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(135deg, var(--wash-a, transparent), var(--wash-b, transparent) 52%, var(--wash-c, transparent));
+    mix-blend-mode: soft-light;
+    opacity: .68;
+  }
+  .ps-wipe-line {
+    position: absolute; top: 0; bottom: 0; left: var(--split, 60%);
+    width: 2px; background: #fff; transform: translateX(-1px);
+    box-shadow: 0 0 10px rgb(0 0 0 / .45); pointer-events: none;
+  }
+  .ps-wipe-line::after {
+    content: "↔"; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid; place-items: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fff; color: #1a1a18;
+    font: 700 12px/1 var(--sans);
+    box-shadow: 0 4px 12px rgb(0 0 0 / .32);
+  }
+
+  /* Crop reticle overlay */
+  .ps-reticle {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    pointer-events: none; overflow: hidden;
+  }
+  .ps-reticle-box {
+    position: relative;
+    border: 2px solid rgb(255 255 255 / .92);
+    border-radius: 6px;
+    box-shadow: 0 0 0 999px rgb(10 10 22 / .44);
+  }
+  .ps-reticle[data-ratio="2-3"] .ps-reticle-box { aspect-ratio: 2 / 3; height: 90%; width: auto; }
+  .ps-reticle[data-ratio="1-1"] .ps-reticle-box { aspect-ratio: 1; width: 82%; height: auto; }
+  .ps-reticle[data-ratio="9-16"] .ps-reticle-box { aspect-ratio: 9 / 16; height: 92%; width: auto; }
+  .ps-reticle-box span {
+    position: absolute; top: 6px; left: 6px;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgb(10 10 22 / .72); color: #fff;
+    font: 700 10px/1.3 var(--ui); letter-spacing: .04em;
+  }
+  .ps-thirds {
+    position: absolute; inset: 0; display: block;
+    background:
+      linear-gradient(to right, transparent 33.1%, rgb(255 255 255 / .32) 33.3%, transparent 33.6%, transparent 66.4%, rgb(255 255 255 / .32) 66.6%, transparent 66.9%),
+      linear-gradient(to bottom, transparent 33.1%, rgb(255 255 255 / .32) 33.3%, transparent 33.6%, transparent 66.4%, rgb(255 255 255 / .32) 66.6%, transparent 66.9%);
+  }
+
+  .ps-stage-controls {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; gap: 10px;
+    max-width: 440px; margin: 10px auto 0;
+    font: 600 11.5px/1.2 var(--ui); color: var(--muted);
+  }
+  .ps-wipe { width: 100%; accent-color: var(--accent); cursor: ew-resize; }
+
+  /* Option groups & target models */
+  .ps fieldset { min-width: 0; margin: 0 0 18px; padding: 0; border: 0; }
+  #tool.ps label, .ps legend { padding: 0; border: 0; font-size: 13.5px; font-weight: 650; }
+  .ps fieldset div { flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .ps fieldset button {
+    justify-content: center; gap: 8px; flex: 1 0 auto;
+    min-height: 42px; padding: 8px 12px;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    border: 1px solid var(--ps-line); border-radius: 12px;
+    color: var(--ink); font: 600 13px/1.2 var(--ui);
+    transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+  }
+  .ps button i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--paper); }
+  .ps button i + i { margin-left: -5px; }
+  .ps fieldset button:hover { border-color: var(--accent); }
+  .ps fieldset button[aria-pressed="true"],
+  .ps-models button[aria-checked="true"] {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+  }
+
+  /* Prompt editor paper & patched highlight */
+  .ps .ps-paper {
+    background: var(--paper); border: 1px solid var(--ps-line);
+    border-radius: 14px; overflow: hidden; margin: 8px 0 14px;
+    transition: box-shadow .24s ease, border-color .24s ease;
+  }
+  .ps .ps-paper.is-patched {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  #tool.ps textarea {
+    display: block; width: 100%; margin: 0; padding: 14px 16px;
+    border: 0; border-radius: 0;
+    font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: var(--ink); background: transparent;
+  }
+  .ps .ps-paper:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ps .ps-paper textarea:focus { outline: none; }
+  .ps .ps-direction:not(:empty) {
+    margin: 0 16px; padding: 11px 0;
+    border-top: 1px dashed var(--ps-line);
+    color: var(--accent); font-size: 13px; line-height: 1.48;
+  }
+
+  .ps [data-ps-copy] { width: 100%; gap: 9px; min-height: 48px; }
+  .ps [data-ps-copy]:disabled { opacity: .48; cursor: default; }
+  .ps button svg { width: 18px; height: 18px; }
+  .ps output, .ps small { font-size: 12px; color: var(--muted); }
+  .ps small { display: block; text-align: center; margin-top: 10px; line-height: 1.48; }
+
+  /* Saved variants */
+  .ps-variants-wrap {
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px dashed var(--ps-line);
+  }
+  .ps-var-label { font: 650 12px/1.2 var(--ui); color: var(--muted); }
+  .ps-var-save {
+    min-height: 32px; padding: 0 11px;
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    border-radius: 999px; color: var(--accent);
+    font: 650 12px/1 var(--ui);
+  }
+  .ps-var-save:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .ps-var-save:disabled { opacity: .42; cursor: default; }
+  .ps-variants { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .ps-var-chip {
+    display: inline-flex; align-items: center;
+    border: 1px solid var(--ps-line); border-radius: 999px;
+    background: var(--paper); overflow: hidden;
+  }
+  .ps-var-chip button[data-variant-load] {
+    min-height: 30px; padding: 0 10px 0 12px;
+    font: 600 12px/1 var(--ui); color: var(--ink);
+  }
+  .ps-var-chip button[data-variant-load]:hover { color: var(--accent); }
+  .ps-var-chip button[data-variant-del] {
+    min-width: 26px; min-height: 30px;
+    border-left: 1px solid var(--ps-line);
+    color: var(--muted); font-size: 14px; line-height: 1;
+  }
+  .ps-var-chip button[data-variant-del]:hover { color: #a1251c; }
+
+  /* Related diorama bridge */
+  .ps-craft-bridge {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px 12px; margin-top: 12px; padding: 10px 13px;
+    border: 1px solid var(--ps-line); border-radius: 12px;
+    background: color-mix(in srgb, var(--paper) 75%, transparent);
+    font: 550 13px/1.35 var(--ui);
+  }
+
+  @media (max-width: 540px) {
+    .ps fieldset button[data-frame] { flex-basis: 45%; }
+    .ps fieldset button[data-look] { flex-basis: 100%; }
+    .ps-head { flex-direction: column; gap: 8px; }
+  }
+}

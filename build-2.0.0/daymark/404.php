@@ -1,0 +1,1 @@
+<?php get_header(); ?><section class="reader"><h1>Page not found</h1><p>Try searching for another story.</p><?php get_search_form(); ?></section><?php get_footer(); ?>

@@ -1,0 +1,23 @@
+# Large visual/concept archives & study exports
+Daymark-Visual-50/
+Daymark-Visual-50*.zip
+daymark-concepts/
+daymark-concepts.zip
+home-study/
+Daymark-Article-Studies/
+daymark-html/
+room-guide/
+fb-discover-growth-engine/
+Living-Magazine.png
+Daymark-1.4.1-source.json
+
+# Older theme builds & root zip snapshots
+/build-1.*/
+/daymark/
+/*.zip
+
+# Local/runtime clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

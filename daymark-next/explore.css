@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Explore & Command Palette Dialog (Search + Bookmarks)
+   ========================================================================== */
+
+@layer studio {
+  .dm-cmd-actions {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 12px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dm-cmd-actions button {
+    min-height: 36px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+    color: var(--ink); font: 600 12.5px/1 var(--ui);
+    transition: border-color .16s ease, color .16s ease;
+  }
+  .dm-cmd-actions button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .dm-explore input[type="search"] {
+    width: 100%; margin: 0; padding: 12px 14px;
+    border: 1px solid var(--rule); border-radius: 12px;
+    background: var(--paper); color: var(--ink);
+    font: 500 16px/1.3 var(--ui);
+  }
+  .dm-explore input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+  .dm-explore .chips { gap: 6px; margin: 12px 0; }
+  .dm-explore .chips button { min-height: 38px; padding: 8px 12px; font-size: 13px; }
+  .dm-explore [role="status"] { font-size: 13.5px; color: var(--accent); }
+
+  .dm-explore .gallery,
+  .dm-explore-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px; margin-top: 14px;
+  }
+  .dm-explore-item {
+    border-radius: 14px; padding: 6px; margin: -6px;
+    border: 1.5px solid transparent;
+    transition: border-color .14s ease, background-color .14s ease;
+  }
+  .dm-explore-item.is-selected {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+  .dm-explore .tile { display: block; overflow-wrap: anywhere; }
+  .dm-explore .tile img { aspect-ratio: 1.12; }
+  .dm-explore .tile small { margin: 9px 0 4px; line-height: 1.4; }
+  .dm-explore .tile h3 { font-size: clamp(18px, 2.2vw, 22px); line-height: 1.14; }
+  .dm-explore .dm-remove {
+    min-height: 40px; color: var(--accent); font-size: 13.5px;
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+  .dm-explore .dm-empty {
+    margin-top: 14px; padding: 26px 16px;
+    background: var(--soft); border-radius: 14px; text-align: center;
+  }
+  .dm-explore .dm-empty p { max-width: 34ch; margin: 10px auto 16px; color: var(--muted); }
+
+  @media (max-width: 440px) {
+    .dm-explore .gallery,
+    .dm-explore-gallery { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .dm-explore .tile { display: grid; grid-template-columns: 30% 1fr; column-gap: 12px; }
+    .dm-explore .tile img { grid-row: span 2; aspect-ratio: 1; }
+    .dm-explore .tile small { align-self: end; margin-top: 0; }
+    .dm-explore .tile h3 { font-size: 18px; }
+  }
+}

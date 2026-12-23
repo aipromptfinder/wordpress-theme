@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Spoon & Skillet — interactive recipe card, dual ring, timers & live HUD
+   ========================================================================== */
+
+@layer studio {
+  .fc.work {
+    --fc-line: color-mix(in srgb, var(--accent), transparent 80%);
+    padding: clamp(16px, 3.6vw, 36px);
+    border-radius: 14px;
+    border: 1px solid var(--fc-line);
+    border-top: 5px solid var(--accent);
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .fc .fc-top, .fc .fc-clock, .fc .fc-tools, .fc .fc-tools > div {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .fc .fc-top-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .fc.work .fc-top-actions button { min-height: 36px; min-width: 0; padding: 0 11px; font-size: 12px; }
+  .fc .fc-top > span, .fc .fc-clock span {
+    font: 700 .69rem/1.45 var(--ui); color: var(--accent);
+    text-transform: uppercase; letter-spacing: .12em;
+  }
+  .fc-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    margin: 10px 0 20px;
+  }
+  .fc.work h2 {
+    margin: 0;
+    font-family: var(--display); font-weight: var(--display-weight, 400);
+    font-size: clamp(28px, 3.8vw, 42px); line-height: 1.07; letter-spacing: -.04em;
+  }
+  .fc.work h3 {
+    font-family: var(--display); font-weight: var(--display-weight, 400);
+    font-size: 26px; line-height: 1.18; letter-spacing: -.025em;
+  }
+  .fc-ring-wrap {
+    display: inline-flex; align-items: center; gap: 8px; flex: none;
+    padding: 5px 12px 5px 6px;
+    border: 1px solid var(--fc-line); border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    color: var(--ink); font: 650 12px/1.2 var(--ui);
+    white-space: nowrap;
+  }
+  .dm-ring-dual { width: 36px; height: 36px; color: var(--accent); flex: none; }
+
+  .fc .fc-clock { border-block: 1px solid var(--fc-line); padding: 15px 0; }
+  .fc .fc-clock b {
+    display: block; letter-spacing: -.025em; text-transform: none;
+    color: var(--ink); font: var(--display-weight, 400) clamp(17px, 2.8vw, 23px)/1.3 var(--display);
+  }
+  .fc.work button {
+    min-height: 42px; min-width: 42px; padding: 0 13px;
+    border: 1px solid var(--fc-line); border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 65%, transparent);
+    font: 600 13.5px/1 var(--ui); color: var(--accent);
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .fc.work button:hover:not(:disabled) { border-color: var(--accent); }
+  .fc.work button:is([aria-pressed="true"], [data-food="mode"], [data-food="next"]) {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+  }
+  .fc.work button:disabled { opacity: .36; cursor: default; }
+  .fc .fc-tools { margin: 18px 0; font-size: 14px; }
+  .fc .fc-tools > div { gap: 5px; }
+  .fc .fc-tools strong { text-align: center; min-width: 88px; }
+  .fc .fc-list, .fc .fc-guide {
+    border-radius: 10px;
+    padding: clamp(12px, 2vw, 22px);
+    background: color-mix(in srgb, var(--paper) 88%, var(--soft));
+    margin-top: 14px;
+  }
+  .fc progress { display: block; width: 100%; height: 5px; margin: 12px auto; accent-color: var(--accent); }
+  .fc .fc-list label {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: center; gap: 10px;
+    padding: 11px 0; font-size: 15.5px; line-height: 1.4;
+    cursor: pointer; border-top: 1px solid var(--fc-line); overflow-wrap: anywhere;
+  }
+  .fc .fc-list b { font-size: 13.5px; color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }
+  .fc .fc-list input { margin: 0; width: 19px; height: 19px; accent-color: var(--accent); }
+  .fc .fc-list input:checked + span { opacity: .58; text-decoration: line-through; }
+
+  .fc .fc-guide ol { padding-left: 1.35em; line-height: 1.68; font-size: 16.5px; margin: 14px 0; }
+  .fc .fc-guide li::marker { color: var(--accent); font-weight: 700; }
+  .fc .fc-guide h4 { margin: 14px 0 4px; color: var(--accent); font-size: 1.06em; }
+  .fc .fc-guide:has([data-food="mode"][aria-pressed="true"]) ol { list-style: none; padding-left: 0; font-size: 19px; }
+
+  /* Step ingredient pills (Cook mode) */
+  .fc-step-ings {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 12px;
+  }
+  .fc.work button.fc-ing-pill {
+    min-height: 32px; min-width: 0; padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--soft); color: var(--ink);
+    border-color: var(--fc-line);
+    font: 550 12.5px/1.2 var(--ui);
+  }
+  .fc.work button.fc-ing-pill b { color: var(--accent); margin-left: 4px; font-weight: 700; }
+  .fc.work button.fc-ing-pill.is-done {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+    text-decoration: line-through; opacity: .85;
+  }
+  .fc.work button.fc-ing-pill.is-done b { color: var(--accent-ink); }
+
+  /* Inline step timer chips */
+  .fc-timer-row {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-top: 10px;
+  }
+  .fc.work button.fc-timer-chip {
+    min-height: 34px; min-width: 0; padding: 0 12px;
+    border-radius: 999px;
+    background: var(--paper); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    font: 650 12.5px/1 var(--ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .fc.work button.fc-timer-chip.is-running {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  }
+  .fc.work button.fc-timer-chip.is-paused {
+    border-style: dashed; background: var(--soft); color: var(--ink);
+  }
+  .fc.work button.fc-timer-chip.is-done {
+    background: #236b43; border-color: #236b43; color: #fff;
+  }
+
+  /* Live HUD Dock inner controls */
+  .dock-timer, .dock-step, .dock-right {
+    display: inline-flex; align-items: center; gap: 5px; min-width: 0;
+  }
+  .dock-timer { flex: 1 1 auto; overflow: hidden; font-variant-numeric: tabular-nums; }
+  .dock-timer.is-idle { color: color-mix(in srgb, var(--paper) 68%, transparent); font-weight: 500; font-size: 12px; }
+  .dock-timer.is-done { color: #8fd394; }
+  .dock-label {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: 140px;
+  }
+  #live-dock button {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    min-width: 30px; min-height: 30px; padding: 0 8px;
+    border: 1px solid color-mix(in srgb, var(--paper) 22%, transparent);
+    border-radius: 999px; color: var(--paper);
+    font: 650 11.5px/1 var(--ui); white-space: nowrap;
+  }
+  #live-dock button:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 14%, transparent); }
+  #live-dock button:disabled { opacity: .4; cursor: default; }
+  #live-dock button[aria-pressed="true"] {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+  }
+  .dock-step span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 560px) {
+    .fc-head { flex-direction: column; gap: 10px; }
+    .dock-label { display: none; }
+    #live-dock [data-dock-wake] { font-size: 10.5px; padding: 0 7px; }
+  }
+}
+
+@layer print {
+  @media print {
+    .fc button, .fc progress, .fc-timer-row, .fc-step-ings, .fc-ring-wrap { display: none !important; }
+    .fc.work { padding: 0; border: 0; background: #fff; }
+    .fc .fc-list, .fc .fc-guide { background: #fff !important; border: 1px solid #ccc; }
+    .fc .fc-guide li, .fc .fc-list label { break-inside: avoid; }
+    .fc .fc-list label { padding: 3px 0; }
+    .fc .fc-guide ol { font-size: 13pt !important; list-style: decimal !important; padding-left: 1.35em !important; }
+  }
+}

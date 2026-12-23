@@ -1,0 +1,154 @@
+{
+  "bedroom": [
+    {
+      "headline": "Check the cream against the oak",
+      "body": "Drape a linen swatch over the edge of the bench so you can see the fabric and wood together. Check the pairing at breakfast and again near sunset. If the cream turns buttery yellow next to the oak, try a flax shade with a hint of gray.",
+      "tip": "Use a white pillowcase as a reference to spot subtle differences between two creams.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Give the stripes a straight edge",
+      "body": "A slightly crooked tuck shows up fast on striped sheets. Center the sheet by counting the stripes that hang over each side of the mattress. Smooth the fabric from the middle out, then tuck the foot first. Check the lines once more before you finish the corners.",
+      "tip": "If the stripes run across the bed, use one blue line as a guide for the fold.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Try the paperback test",
+      "body": "Open a paperback in your usual reading position and rest a thumb in the gutter. If its shadow falls across the type, slide the lamp a few inches toward the headboard or out to the side. Keep adjusting until both pages are evenly lit.",
+      "tip": "Check the switch from under the covers. You should be able to reach it without lifting your shoulder.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Put the low eaves to work",
+      "body": "Mark the spot where you can stand comfortably under the slope with a strip of painter’s tape on the floor. Reserve the taller side for dressing. On the low side, line up shallow rolling bins for spare linens and pull one all the way out to check clearance.",
+      "tip": "Put labels on the front of each bin so you can read them from the doorway.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Balance the blooms with the weave",
+      "body": "Prop a folded section of the floral quilt against the rattan headboard and step back to the doorway. If the tiny blossoms disappear into the cane pattern, turn the quilt down far enough to expose a band of solid sheeting between the two textures.",
+      "tip": "Try a hand’s width of plain fabric first, then widen the band until the flowers stand out.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Follow your morning routine",
+      "body": "Stand at the dresser and go through the motions of getting ready. Notice where you set down a watch or an earring while reaching for something else. Move the dish to that spot, then leave a clear patch big enough to lay out tomorrow’s accessories.",
+      "tip": "Slip a circle of felt inside the dish to quiet the clatter of keys and rings.",
+      "tested": "Dec 2026"
+    }
+  ],
+  "recipe": [
+    {
+      "headline": "Give Parmesan a gentler landing",
+      "body": "Grate the cheese into a fluffy pile using the finest holes on your grater. If the butter and pasta water are still bubbling, transfer the spaghetti to a wide serving bowl. Sprinkle in a small handful of cheese and toss until it disappears before adding the next.",
+      "tip": "If the sauce tightens up on the way to the table, toss in a tablespoon of warm pasta water.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Read the bubbles between the berries",
+      "body": "Blueberries can hide a wet patch of batter, so check the spaces between them before flipping. Look for bubbles that pop and leave little holes, with a dull rim around the pancake. If the underside browns while the top still looks glossy all over, lower the heat a notch.",
+      "tip": "Wipe away stray berry juice between batches so the next pancakes don’t pick up burnt spots.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Turn tomato juices into dressing",
+      "body": "Lightly salt the tomato slices on a rimmed plate and let them stand for ten minutes. Tilt the plate over a small bowl to catch the juices. Whisk a spoonful of that rosy liquid with the balsamic and olive oil, then drizzle it over the assembled salad.",
+      "tip": "Blot the mozzarella with a clean towel so the dressing clings to each slice.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Save the chocolate dust",
+      "body": "Chop the chocolate on a dry cutting board and sweep the fine shavings straight into the dough. They’ll leave little streaks of chocolate throughout each cookie. Set aside six broad, flat pieces and press one into the top of each dough ball for a glossy pool in the center.",
+      "tip": "Let the cookies sit on the pan for five minutes so the soft centers hold together when lifted.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Listen for the sizzle to return",
+      "body": "As mushrooms release water, the sharp sizzle fades to a soft bubbling sound. Keep the skillet uncovered and wait for the liquid to cook away. When you hear that sharper crackle again, turn a slice over to check for a deep golden crust before adding the butter.",
+      "tip": "Cut small mushrooms in half and large ones into thick slabs so the pieces finish together.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Paint a raspberry swirl",
+      "body": "Drag the back of a teaspoon dipped in mashed raspberries up the inside of each glass in three short strokes. Spoon the yogurt straight down the middle so it pushes the fruit against the sides. A quarter turn of the spoon through the top layer leaves a bright pink ribbon.",
+      "tip": "For narrow glasses, snip a corner off a zip-top bag and pipe in the yogurt.",
+      "tested": "Dec 2026"
+    }
+  ],
+  "prompts": [
+    {
+      "headline": "Show the gap below the meadow",
+      "body": "If the cottage keeps landing on a mountaintop, describe what’s visible underneath it. Try “a ragged underside of dark soil and dangling roots, a clear strip of blue sky below the lowest root, distant clouds farther down.” That strip of sky gives the island a distinct floating silhouette.",
+      "tip": "Ask for a winding footpath that narrows toward the red door to establish the cottage’s scale.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Make the glass visible at the edges",
+      "body": "Give the poppy something dark to reflect. Add “a shaded hedge behind the bloom, a fine white highlight tracing the curled rim, tiny air bubbles trapped inside the thick petal base.” Keeping the bubbles near the base lets the thin outer edges look especially delicate.",
+      "tip": "Specify one dew bead on the outside of the rim to distinguish it from bubbles inside the glass.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Put the camera in a chase car",
+      "body": "For a road trip shot that feels in motion, describe the photographer traveling alongside the car at the same speed. Add “sharp chrome door handle, blurred spokes, roadside scrub streaking horizontally, mountains almost still.” The different amounts of blur tell the eye how far away each surface is.",
+      "tip": "Leave a third of the frame open ahead of the hood so the car has somewhere to go.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Let the far towers fade",
+      "body": "Describe the same architectural detail at three distances. Try “crisp shell carvings on the nearest arch, faint grooves on the courtyard columns, smooth blue silhouettes of distant spires.” The gradual loss of detail gives the water a sense of depth even when every dome is glowing.",
+      "tip": "Place a few silver fish across the nearest archway to give the entrance a readable scale.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Break up the lantern reflections",
+      "body": "A perfectly mirrored alley can look like a canal. Give the street a slight crown and put the puddles along one curb. Try “long amber reflections broken by seams in the asphalt, a dry ridge down the center, a bicycle tire sending ripples through one puddle.”",
+      "tip": "Set the camera at knee height to bring the nearest patch of reflected light into the foreground.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Cut a window around the fox",
+      "body": "Plan the opening between the trees as carefully as the trees themselves. Ask for “two dark foreground pines framing a pale peach clearing, both fox ears entirely inside the opening.” A clean patch of paper behind the ears makes the fox easy to spot even at thumbnail size.",
+      "tip": "Specify a narrow shadow under each raised paper edge, all falling toward the lower right.",
+      "tested": "Dec 2026"
+    }
+  ],
+  "coloring": [
+    {
+      "headline": "Stamp a pattern of dinosaur scales",
+      "body": "Color the dinosaur lightly with the side of a green pencil. Turn the pencil upright and draw a row of tiny U shapes along the back. Start the next row halfway between two scales, then let the rows get shorter as they curve toward the belly.",
+      "tip": "Practice on a scrap of paper by drawing three little smiles, then two more underneath.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Try two textures with one pencil",
+      "body": "Give the kitten soft fur with short pencil flicks that fan out from the nose toward each cheek. Lift the point at the end of every stroke. For the teacup, tilt the same pencil sideways and shade in long, overlapping curves to make the surface look smooth.",
+      "tip": "Leave a skinny white stripe down one side of the cup for a shiny glaze.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Color the wings in pairs",
+      "body": "Pick three pencils and line them up from light to dark. Start with the heart closest to the butterfly’s body, then find its partner on the opposite wing. Color both before switching pencils. Work outward in pairs, repeating your three colors as you go.",
+      "tip": "Turn the page around to reach the second wing without dragging your hand across the first.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Tuck a shadow under the cap",
+      "body": "Imagine the mushroom cap as a wide porch roof. Draw a narrow band of lavender just beneath its edge on the stem. Ease up on the pencil as you shade downward, then go over the whole stem with pale yellow to soften the edge of the shadow.",
+      "tip": "Add a second, thinner band of purple right under the rim for the deepest part of the shadow.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Give each star a halo",
+      "body": "Trace a loose yellow circle around each star, leaving a little white space inside. Shade the sky pale blue where it meets the yellow, then press harder as you move away. Fill the biggest gaps between stars with navy so the bright spots seem to glow.",
+      "tip": "Repeat the yellow along one edge of the rocket to make it look caught in the starlight.",
+      "tested": "Dec 2026"
+    },
+    {
+      "headline": "Wrap the bear in moonlight",
+      "body": "Find the edge of the bear that rests against the moon. Run a pale yellow pencil along that edge, just inside the bear’s outline. Start the brown fur a little farther in, then lightly overlap the two colors so the moonlight seems to spill onto the bear.",
+      "tip": "Use tiny circles with a brown pencil to give the sleepy bear a fuzzy coat.",
+      "tested": "Dec 2026"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; media-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Daymark Next — a self-contained review prototype for four niche blog editions: Home Bedroom Refresh, Spoon &amp; Skillet, Prompt Atelier and Coloring Club.">
+<title>Daymark Next — Four-site reader review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1a18'/%3E%3Cpath d='M8 22l5-12 3 7 3-4 5 9' fill='none' stroke='%23f6f2e9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/*styles*/
+</style>
+</head>
+<body class="bedroom is-article">
+<a class="skip" href="#page">Skip to content</a>
+
+<div id="studio">
+  <div class="studio-inner">
+    <span class="studio-logo">DAYMARK <small>Review studio</small></span>
+    <div class="site-switch">
+      <select id="site" aria-label="Choose site edition">
+        <option value="bedroom">Home Bedroom Refresh</option>
+        <option value="recipe">Spoon &amp; Skillet</option>
+        <option value="prompts">Prompt Atelier</option>
+        <option value="coloring">Coloring Club</option>
+      </select>
+    </div>
+    <button type="button" id="ads" aria-pressed="true" title="Hide ad placeholders">Ads on</button>
+    <button type="button" id="paste" title="Preview pasted article HTML">Paste HTML</button>
+  </div>
+</div>
+<button type="button" id="present-exit" hidden title="Exit present mode (Esc)">Exit present</button>
+<button type="button" id="review-launcher" aria-haspopup="dialog" aria-controls="panel" title="Open Reviewer Mode">
+  <span aria-hidden="true">✦</span><small>Review</small>
+</button>
+
+<div id="progress" aria-hidden="true"></div>
+<header id="mast"></header>
+<main id="main"><div id="page" tabindex="-1"></div></main>
+<footer id="foot"></footer>
+
+<div id="live-dock" class="live-dock" hidden aria-label="Active cooking HUD"></div>
+<div id="slideup" class="slideup" hidden role="region" aria-label="Free guide signup"></div>
+<aside id="adhesion" class="ad ad-adhesion" hidden aria-label="Advertisement placeholder"><span class="ad-label">Ad · 320 × 50</span><button type="button" id="adhesion-close" aria-label="Dismiss bottom ad">×</button></aside>
+
+<div id="note" role="status" aria-live="polite"></div>
+
+<dialog id="panel" aria-labelledby="heading">
+  <div class="line">
+    <h2 id="heading"></h2>
+    <button type="button" id="close" aria-label="Close dialog">✕</button>
+  </div>
+  <div id="inside"></div>
+</dialog>
+
+<template id="photos"><!--photos--></template>
+
+<script id="daymark-jsonld" type="application/ld+json"></script>
+<script>
+/*data*/
+/*scripts*/
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Draft HTML Compiler & Preview Shell (single authoritative .dm-draft styles)
+   ========================================================================== */
+
+@layer blocks {
+  .dm-editor label { display: block; margin-top: .9rem; font-weight: 650; font-size: 13.5px; }
+  .dm-editor :is(input, textarea, select) { margin-top: .35rem; }
+  .dm-editor-row {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+    gap: 12px; align-items: end;
+  }
+  .dm-editor textarea, #draft-output {
+    font: 13.5px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    min-height: 11rem;
+  }
+  #draft-error { min-height: 1.3em; color: #a1251c; font-weight: 600; }
+  .draft-confirm {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: 10px 0; padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, #a1251c 35%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, #a1251c 8%, var(--paper));
+    font-size: 13px;
+  }
+  .draft-confirm .outline { min-height: 36px; padding: 0 12px; font-size: 12.5px; }
+
+  .dm-draft-actions {
+    display: flex; align-items: center; justify-content: flex-start;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .dm-draft-actions .btn, .dm-draft-actions .outline {
+    min-height: 40px; padding: 0 14px; font-size: 13px;
+  }
+
+  /* Authoritative Draft Preview Shell */
+  #page > .dm-draft {
+    margin-top: clamp(16px, 2.8vw, 32px);
+    overflow-wrap: anywhere;
+  }
+  .dm-draft-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px 14px; margin-bottom: 12px; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: color-mix(in srgb, var(--soft) 58%, var(--paper));
+  }
+  .dm-draft-format-label {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: 650 12.5px/1 var(--ui); color: var(--muted);
+  }
+  .dm-draft-format-label select {
+    min-height: 36px; padding: 0 10px;
+    border: 1px solid var(--rule); border-radius: 8px;
+    background: var(--paper); color: var(--ink); font: 600 12.5px/1 var(--ui);
+  }
+  .draft-diagnostics {
+    margin-bottom: 20px; padding: 8px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--accent); font: 600 12.5px/1.4 var(--ui);
+  }
+
+  .dm-draft-head .kicker { margin-bottom: 10px; }
+  .dm-draft h1 {
+    margin: 0 0 16px;
+    font-family: var(--display); font-weight: var(--display-weight, 400);
+    font-size: clamp(32px, 4.8vw, 50px); line-height: 1.03; letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+  .dm-draft :is(h2, h3, h4, h5, h6) {
+    margin: 1.5em 0 .45em;
+    font-family: var(--display); font-weight: var(--display-weight, 400);
+    line-height: 1.14; letter-spacing: -.028em;
+  }
+  .dm-draft h2 { font-size: clamp(24px, 3vw, 32px); }
+  .dm-draft h3 { font-size: 21px; }
+  .dm-draft p { margin-top: 14px; font-size: 17px; line-height: 1.7; }
+  .dm-draft .mini { margin-top: 0; font-size: 13px; color: var(--accent); font-weight: 600; }
+  .dm-draft blockquote {
+    margin: 1.4em 0; padding: 4px 0 4px 18px;
+    border-left: 3px solid var(--accent); font-style: italic; font-size: 18px;
+  }
+  .dm-draft :is(ol, ul):not(.toc ol) { margin-top: 12px; padding-left: 1.45em; list-style: revert; display: grid; gap: 6px; }
+  .dm-draft .toc ol { list-style: none; margin: 0; padding: 8px; gap: 2px; }
+  .dm-draft li:not(.toc li) { padding-left: 4px; font-size: 16.5px; line-height: 1.6; }
+  .dm-draft .toc li { padding-left: 0; font-size: inherit; line-height: inherit; }
+  .dm-draft pre {
+    margin-top: 14px; padding: 14px; overflow: auto;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+    font: 13.5px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap;
+  }
+  .dm-draft hr { margin: 22px 0; border: 0; border-top: 1px solid var(--line); }
+  .dm-draft code { padding: 1px 5px; border-radius: 5px; background: var(--soft); font: .9em ui-monospace, Consolas, monospace; }
+
+  /* Compiled block preview cards & stripped image stub */
+  .draft-img-stub {
+    display: grid; gap: 3px; margin: 16px 0; padding: 12px 14px;
+    border: 1px dashed var(--rule); border-radius: 10px;
+    background: color-mix(in srgb, var(--soft) 50%, var(--paper));
+    font: 500 12.5px/1.4 var(--ui); color: var(--muted);
+  }
+  .draft-img-stub b { color: var(--ink); font-weight: 650; }
+  .draft-module {
+    margin: 18px 0; padding: 16px 18px;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--soft) 65%, var(--paper));
+  }
+  .draft-mod-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 6px 12px; margin-bottom: 10px;
+  }
+  .draft-mod-head .kicker { font-size: 9.5px; }
+  .draft-mod-head b { font: 700 14px/1.2 var(--ui); color: var(--ink); }
+  .draft-check-preview { list-style: none !important; padding-left: 0 !important; gap: 7px; }
+  .draft-check-preview label { display: flex; align-items: center; gap: 8px; font-size: 14.5px; cursor: pointer; }
+  .draft-check-preview input { accent-color: var(--accent); width: 17px; height: 17px; }
+  .draft-prompt-snippet {
+    margin: 8px 0 12px !important; padding: 11px 13px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--paper);
+    font: 13px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 560px) {
+    .dm-editor-row { grid-template-columns: 1fr; }
+    .dm-draft-bar { padding: 10px; }
+    .dm-draft-actions { width: 100%; }
+  }
+}

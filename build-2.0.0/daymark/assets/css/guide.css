@@ -1,0 +1,116 @@
+.field .spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;border-bottom:1px solid #dfd4c7;scroll-margin-top:65px}
+.field .copy{padding:8%}
+.field h1,.field .copy h2{font:normal clamp(34px,4vw,56px)/1.03 Georgia;letter-spacing:-.045em;margin:15px 0 20px;text-wrap:balance}
+.field h1{font-size:clamp(40px,5.7vw,78px)}
+.field .copy>small,.field .tag{font:700 12px/1.4 Arial;text-transform:uppercase;letter-spacing:1.8px;color:var(--rust)}
+.field .copy p{margin:16px 0}
+.field .intro{font:italic 22px/1.4 Georgia}
+.field .photo{position:relative;overflow:hidden}
+.field .photo img,.field .copy>img,.field .tray img,.field canvas{display:block;width:100%;height:auto}
+.field .pin,.field .heart,.field .grab{position:absolute;border-radius:50%;width:43px;height:43px;display:grid;place-items:center;background:#fffcf5;box-shadow:0 2px 12px #321d2140;color:var(--wine);font:bold 18px Georgia}
+.field .pin,.field .grab{transform:translate(-50%,-50%);outline:1px solid #fff9;outline-offset:5px}
+.field .pin:hover,.field .heart[aria-pressed=true]{background:var(--wine);color:white}
+.field .heart{right:16px;bottom:16px;font-size:24px}
+.field .caption{font:italic 16px Georgia;text-align:center;padding:13px;background:#f2e9dc}
+.field .links{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.field .links a{border:1px solid #d6c5b7;border-radius:30px;padding:10px 15px;font:14px Arial}
+.field .links a:hover{background:#ede0ce}
+.field .cta{display:block;background:var(--wine);color:white;padding:15px 18px;border-radius:5px;font:600 16px Arial;text-align:center;width:100%}
+.field .pair .front{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.field .pair input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+.field .pair:focus-within{outline:3px solid var(--wine);outline-offset:-4px}
+.field .grab{left:var(--split);top:50%;font-size:24px}
+.field .grab:before,.field .grab:after{content:'';position:absolute;background:white;width:2px;height:900px;bottom:100%}
+.field .grab:after{top:100%}
+.field .tag{position:absolute;top:14px;left:14px;background:#fff9ee;color:#392820;padding:6px 10px;border-radius:4px}
+.field .tag.end{left:auto;right:14px}
+.field .tool{background:#e8ecdf;color:#243e30;padding:18px;border-radius:8px;font:16px/1.4 Arial}
+.field .tool button{font-size:23px;background:white;width:42px;height:42px;border-radius:50%}
+.field output{display:block;font:bold 30px Georgia;margin:16px 0 6px}
+.field .palette{display:flex;gap:6px;margin-top:14px}
+.field .palette i{height:46px;flex:1}
+.field .tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.field .tray button{position:relative}
+.field .tray img{aspect-ratio:1;object-fit:cover;border-radius:4px}
+.field .tray [aria-pressed=true]{outline:3px solid var(--wine);outline-offset:1px}
+.field .tray [aria-pressed=true]:after{content:'✓';position:absolute;right:4px;bottom:4px;border-radius:50%;background:white;width:24px;line-height:24px}
+.field .sheet{background:#f2e9dc;padding:5%}
+.field .sheet canvas{box-shadow:0 8px 20px #391b1822}
+.field .notice{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#331b25;color:white;border-radius:8px;font:15px Arial;z-index:10;padding:14px;max-width:95%;width:max-content}
+.field .notice:empty{display:none}
+.field button:disabled{opacity:.5}
+.field button:focus-visible,.field a:focus-visible{outline:3px solid #bc5d21}
+
+@media(min-width:761px){.field section:nth-of-type(even) .visual{order:2}
+.field .visual{align-self:stretch;display:grid;grid-template-rows:1fr auto}
+.field .visual .photo>img{height:100%;object-fit:cover}
+.field .pair{aspect-ratio:765/1024;align-self:center}
+.field .photo:not(.pair)>img{position:absolute;inset:0}
+.field .visual .photo:not(.pair){min-height:480px}
+}
+
+@media(max-width:760px){.field .spread{display:block}
+.field .copy{padding:24px 6% 30px}
+
+
+.field h1{font-size:clamp(36px,10.2vw,54px)}
+.field .intro{font-size:20px}
+.field .caption{padding:10px}
+.field .sheet{padding:7% 12%}
+}
+
+
+.field .front img{height:100%}
+
+body:has(.field){background:#fcf8f1}
+body:has(.field) .mast{margin-bottom:0}
+body:has(.field) .wordmark{font:italic clamp(24px,3vw,35px) Georgia;color:#592036}
+.field{--wine:#592036;--rust:#a3361e;background:#fcf8f1;color:#321d21;font:var(--theme-size)/var(--theme-leading) Georgia,serif}
+.field .reader{max-width:none}
+.field .article-layout{margin-top:24px}
+.field .article-layout:has(.sidebar-main :is(.daymark-ad,.daymark-toc)){gap:30px}
+.field .field-bar,.field .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field .field-bar{position:sticky;top:0;background:#fcf8f1;z-index:8;padding:12px 16px;font:600 15px Arial;border-bottom:1px solid #dfd4c7}
+.admin-bar .field-bar{top:32px}
+.field :is(.copy,.photo,.field-bar) a{color:inherit;text-decoration:none}
+.field .copy a.cta{color:white}
+.field :is(.copy,.photo,.tray) button{border:0;cursor:pointer;padding:0}
+.field .tray button{background:none}
+.field .copy button.cta{padding:16px}
+.field .intro{font:italic 21px/1.45 Georgia}
+.field [hidden]{display:none!important}
+.field .pair{--split:50%}
+.field .cover .photo{min-height:0!important;aspect-ratio:auto;align-self:center}
+.field .cover .photo>img{position:static;height:auto}
+.field .cover{align-self:center;display:block}
+.field .spread:not(:has(.visual)):not(#board){display:block}
+.field .entry-content>.daymark-box,.field .entry-content>.daymark-card,.field .entry-content>p{max-width:var(--theme-width);margin-inline:auto}
+.field .copy{min-width:0;padding:clamp(18px,3vw,42px)}
+.field .copy h2{font-size:clamp(32px,3.2vw,48px)}
+.field #chapters,.field h2{scroll-margin-top:90px}
+.field .notice{z-index:1000}
+.field .tool .row{flex-wrap:wrap}
+.field .tool b{white-space:nowrap}
+.field .visual img{display:block}
+.field .photo.pair{aspect-ratio:auto}
+.field .photo.pair>img{height:auto}
+.field .front img{object-fit:cover}
+@media(max-width:760px){
+body:has(.field) #main{width:100%}
+.field .reader>:not(.entry-content,#board),.field .entry-content>:not(.spread){max-width:calc(100% - 36px);margin-inline:auto}
+.field .article-layout{margin-top:0}
+.field .copy{padding:24px 6%}
+.field .cover .photo{max-height:none}
+.field .field-bar{padding:10px 18px}
+}
+
+.field .byline img{width:36px;height:36px}
+.field .copy>small .kicker{font:inherit}
+.field .field-bar a{min-height:42px;align-content:center}
+.field .field-bar{padding-block:1px}
+.field .visual .photo.pair .front img{height:100%}
+.field .photo.pair .grab{pointer-events:none}
+.field .cover .pin{max-width:14%;aspect-ratio:1;height:auto}
+.field .tool button{flex-shrink:0}
+.field .sidebar-main .daymark-toc,.field .sidebar-main .daymark-bottom{top:58px}
+@media(max-width:370px){.field .tool{font-size:14px;padding:12px}.field .tool .row{gap:4px}}
